@@ -438,6 +438,17 @@ html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; }
     <div class="config-section-title">Nome das abas</div>
     <div id="config-list"></div>
 
+    
+    <div class="config-section-title">Backup</div>
+    <div class="config-appearance-row">
+      <span>Exportar backup (JSON)</span>
+      <button type="button" class="btn btn-ghost btn-sm" onclick="exportarBackup()" style="border-radius:20px; padding:4px 10px;">Exportar</button>
+    </div>
+    <div class="config-appearance-row">
+      <span>Importar backup</span>
+      <label class="btn btn-ghost btn-sm" style="border-radius:20px; padding:4px 10px; cursor:pointer;">Importar<input type="file" accept="application/json" style="display:none;" onchange="importarBackup(this.files[0]); this.value='';"></label>
+    </div>
+
     <button type="button" class="config-close" onclick="closeConfig()">Concluído</button>
   </div>
 </div>
@@ -2055,6 +2066,71 @@ function toast(msg,err){
   checkViradadeMes();
   updateMesLabel(); switchSection('mes');
 })();
+
+// ── Backup exportar/importar (JSON) ──
+// Contas do Mês — backup exportar/importar (JSON)
+// Cole estas funções no <script> do index.html e ligue os botões das
+// Configurações: onclick="exportarBackup()" e um <input type="file"
+// accept="application/json" onchange="importarBackup(this.files[0])">.
+// Exporta todas as 17 chaves cm_* do localStorage; a importação valida
+// o arquivo antes de gravar qualquer coisa e pede confirmação.
+
+const CM_BACKUP_KEYS = [
+  'cm_fixos', 'cm_parcelados', 'cm_pontuais', 'cm_prioridades',
+  'cm_pagamentos', 'cm_overrides', 'cm_exclusoes', 'cm_saldos',
+  'cm_strings', 'cm_list_ordem', 'cm_tabs_config', 'cm_home_grid',
+  'cm_bb_order', 'cm_ultimo_acesso', 'cm_app_name', 'cm_editor', 'cm_dark',
+];
+
+function montarBackup(storage) {
+  const dados = {};
+  for (const k of CM_BACKUP_KEYS) {
+    const raw = storage.getItem(k);
+    if (raw !== null) dados[k] = raw; // guarda o JSON original, sem reinterpretar
+  }
+  return { app: 'contas-do-mes', versao: 1, exportadoEm: new Date().toISOString(), dados };
+}
+
+function validarBackup(obj) {
+  if (!obj || obj.app !== 'contas-do-mes' || typeof obj.dados !== 'object' || obj.dados === null) {
+    throw new Error('Arquivo não é um backup do Contas do Mês.');
+  }
+  for (const [k, v] of Object.entries(obj.dados)) {
+    if (!CM_BACKUP_KEYS.includes(k)) throw new Error('Chave desconhecida no backup: ' + k);
+    if (typeof v !== 'string') throw new Error('Valor inválido para ' + k);
+    JSON.parse(v); // lança se estiver corrompido — nada é gravado antes disso
+  }
+  return obj.dados;
+}
+
+function aplicarBackup(storage, dados) {
+  for (const k of CM_BACKUP_KEYS) {
+    if (k in dados) storage.setItem(k, dados[k]);
+    else storage.removeItem(k);
+  }
+}
+
+function exportarBackup() {
+  const backup = montarBackup(localStorage);
+  const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'contas-do-mes-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+async function importarBackup(file) {
+  if (!file) return;
+  try {
+    const dados = validarBackup(JSON.parse(await file.text()));
+    if (!confirm('Importar backup substitui os dados atuais deste aparelho. Continuar?')) return;
+    aplicarBackup(localStorage, dados);
+    location.reload();
+  } catch (e) {
+    alert('Não consegui importar: ' + e.message);
+  }
+}
 </script>
 <!-- MODAL EXPORTAR RESUMO -->
 <div class="modal-overlay" id="modal-export">
