@@ -498,7 +498,7 @@ input,select{min-height:48px;}
 <symbol id="ic-visibility" viewBox="0 0 24 24"><path d="M2.5 12S6 5 12 5s9.5 7 9.5 7-3.5 7-9.5 7S2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
 <symbol id="ic-visibility_off" viewBox="0 0 24 24"><path d="M4 4l16 16"/><path d="M9.9 6.2A9.8 9.8 0 0 1 12 6c6 0 9.5 6 9.5 6a17.6 17.6 0 0 1-3 3.7M6.6 8A16.8 16.8 0 0 0 2.5 12S6 18 12 18c1.2 0 2.3-.3 3.3-.7"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></symbol>
 <symbol id="ic-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20.5 20.5-4.6-4.6"/></symbol>
-<symbol id="ic-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></symbol>
+<symbol id="ic-settings" viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></symbol>
 <symbol id="ic-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
 <symbol id="ic-chevron_left" viewBox="0 0 24 24"><path d="m14.5 5.5-6.5 6.5 6.5 6.5"/></symbol>
 <symbol id="ic-chevron_right" viewBox="0 0 24 24"><path d="m9.5 5.5 6.5 6.5-6.5 6.5"/></symbol>
@@ -557,12 +557,12 @@ input,select{min-height:48px;}
 </svg>
 
 <div class="topbar">
-  <div class="topbar-logo" onclick="switchSection('mes')">
+  <div class="topbar-logo" data-acao="switch-section" data-arg="mes">
     <span class="tl-name">Contas do Mês</span>
   </div>
   <div class="top-actions">
-    <button type="button" class="top-btn" id="btn-olho" aria-label="Ocultar valores" aria-pressed="false" onclick="toggleOcultarValores()"><span id="btn-olho-icone" class="ic-wrap"><svg class="ic" aria-hidden="true" focusable="false"><use href="#ic-visibility"></use></svg></span></button>
-    <button type="button" class="top-btn" aria-label="Configurações" onclick="toggleConfig()"><svg class="ic" aria-hidden="true" focusable="false"><use href="#ic-settings"></use></svg></button>
+    <button type="button" class="top-btn" id="btn-olho" aria-label="Ocultar valores" aria-pressed="false" data-acao="toggle-ocultar-valores"><span id="btn-olho-icone" class="ic-wrap"><svg class="ic" aria-hidden="true" focusable="false"><use href="#ic-visibility"></use></svg></span></button>
+    <button type="button" class="top-btn" aria-label="Configurações" data-acao="toggle-config"><svg class="ic" aria-hidden="true" focusable="false"><use href="#ic-settings"></use></svg></button>
   </div>
 </div>
 
@@ -570,41 +570,43 @@ input,select{min-height:48px;}
 
 <nav class="bottom-bar" id="bottom-bar"></nav>
 
-<div class="config-overlay" id="config-overlay" onclick="onConfigOverlayClick(event)">
+<div class="config-overlay" id="config-overlay" data-acao="config-overlay">
   <div class="config-panel">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
       <h3 style="font-size:16px;font-weight:700;color:var(--primary);display:flex;align-items:center;gap:6px;"><svg class="ic" aria-hidden="true" focusable="false"><use href="#ic-settings"></use></svg> Configurações</h3>
-      <button type="button" onclick="closeConfig()" style="background:none;border:none;cursor:pointer;color:var(--muted);"><svg class="ic" aria-hidden="true" focusable="false"><use href="#ic-close"></use></svg></button>
+      <button type="button" data-acao="fechar-config" style="background:none;border:none;cursor:pointer;color:var(--muted);"><svg class="ic" aria-hidden="true" focusable="false"><use href="#ic-close"></use></svg></button>
     </div>
     
     <div class="config-section-title">Aparência</div>
     <div class="config-group">
       <div class="config-appearance-row">
         <span class="config-row-label"><span class="config-row-icon"><svg class="ic" aria-hidden="true" focusable="false"><use href="#ic-dark_mode"></use></svg></span>Modo escuro</span>
-        <button type="button" class="btn btn-ghost btn-sm" id="dark-toggle" onclick="toggleDark()" style="border-radius:20px; padding:4px 10px;">Ativar</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="dark-toggle" data-acao="toggle-dark" style="border-radius:20px; padding:4px 10px;">Ativar</button>
       </div>
     </div>
 
+
+    <div id="sync-section" style="display:none;"></div>
 
     <div class="config-section-title">Backup</div>
     <div class="config-group">
       <div class="config-appearance-row">
         <span class="config-row-label"><span class="config-row-icon"><svg class="ic" aria-hidden="true" focusable="false"><use href="#ic-cloud_upload"></use></svg></span>Exportar backup (JSON)</span>
-        <button type="button" class="btn btn-ghost btn-sm" onclick="exportarBackup()" style="border-radius:20px; padding:4px 10px;">Exportar</button>
+        <button type="button" class="btn btn-ghost btn-sm" data-acao="exportar-backup" style="border-radius:20px; padding:4px 10px;">Exportar</button>
       </div>
       <div class="config-appearance-row">
         <span class="config-row-label"><span class="config-row-icon"><svg class="ic" aria-hidden="true" focusable="false"><use href="#ic-download"></use></svg></span>Importar backup</span>
-        <label class="btn btn-ghost btn-sm" style="border-radius:20px; padding:4px 10px; cursor:pointer;">Importar<input type="file" accept=".json,application/json" style="display:none;" onchange="importarBackup(this.files[0]); this.value='';"></label>
+        <label class="btn btn-ghost btn-sm" style="border-radius:20px; padding:4px 10px; cursor:pointer;">Importar<input type="file" accept=".json,application/json" style="display:none;" data-acao="importar-backup" data-evento="change"></label>
       </div>
       <div class="config-backup-status" id="backup-status"></div>
     </div>
 
     <div class="config-section-title">Sobre</div>
     <div class="config-group">
-      <p class="sobre-texto">Contas do Mês — seus dados ficam só neste aparelho, sem conta e sem nuvem. Faça backup de vez em quando para não perder o histórico ao trocar de celular.</p>
+      <p class="sobre-texto" id="sobre-texto">Contas do Mês — seus dados ficam só neste aparelho, sem conta e sem nuvem. Faça backup de vez em quando para não perder o histórico ao trocar de celular.</p>
     </div>
 
-    <button type="button" class="config-close" onclick="closeConfig()">Concluído</button>
+    <button type="button" class="config-close" data-acao="fechar-config">Concluído</button>
   </div>
 </div>
 
@@ -612,7 +614,7 @@ input,select{min-height:48px;}
   <div class="sheet-box">
     <div class="sheet-head">
       <div class="modal-title" id="mes-picker-titulo">Ir para o mês</div>
-      <button type="button" class="sheet-close" aria-label="Fechar" onclick="closeModal('modal-mes-picker')"><svg class="ic" aria-hidden="true" focusable="false"><use href="#ic-close"></use></svg></button>
+      <button type="button" class="sheet-close" aria-label="Fechar" data-acao="fechar-modal" data-arg="modal-mes-picker"><svg class="ic" aria-hidden="true" focusable="false"><use href="#ic-close"></use></svg></button>
     </div>
     <div id="mes-picker-body"></div>
   </div>
@@ -635,13 +637,13 @@ input,select{min-height:48px;}
       </div>
     </div>
         <div class="modal-acoes-extra">
-      <button type="button" class="btn btn-ghost btn-prioridade" id="btn-prio-fixo" aria-pressed="false" onclick="togglePrioridadeModal('fixo')"></button>
+      <button type="button" class="btn btn-ghost btn-prioridade" id="btn-prio-fixo" aria-pressed="false" data-acao="toggle-prioridade-modal" data-arg="fixo"></button>
     </div>
 <div class="modal-actions">
-      <button type="button" class="btn btn-danger" onclick="excluirDoModal('fixo')" style="margin-right:auto;"><svg class="ic" aria-hidden="true" focusable="false"><use href="#ic-delete"></use></svg> Excluir</button>
-      <button type="button" class="btn btn-ghost btn-sm" onclick="historicoValores(editFixId)" title="Ver histórico"><svg class="ic" style="font-size:15px;" aria-hidden="true" focusable="false"><use href="#ic-history"></use></svg></button>
-      <button type="button" class="btn btn-ghost" onclick="closeModal('modal-fix')">Cancelar</button>
-      <button type="button" class="btn btn-primary" onclick="salvarEdicaoFixo()">Salvar</button>
+      <button type="button" class="btn btn-danger" data-acao="excluir-do-modal" data-arg="fixo" style="margin-right:auto;"><svg class="ic" aria-hidden="true" focusable="false"><use href="#ic-delete"></use></svg> Excluir</button>
+      <button type="button" class="btn btn-ghost btn-sm" data-acao="historico-valores" title="Ver histórico"><svg class="ic" style="font-size:15px;" aria-hidden="true" focusable="false"><use href="#ic-history"></use></svg></button>
+      <button type="button" class="btn btn-ghost" data-acao="fechar-modal" data-arg="modal-fix">Cancelar</button>
+      <button type="button" class="btn btn-primary" data-acao="salvar-edicao-fixo">Salvar</button>
     </div>
   </div>
 </div>
@@ -664,12 +666,12 @@ input,select{min-height:48px;}
       </div>
     </div>
         <div class="modal-acoes-extra">
-      <button type="button" class="btn btn-ghost btn-prioridade" id="btn-prio-parcelado" aria-pressed="false" onclick="togglePrioridadeModal('parcelado')"></button>
+      <button type="button" class="btn btn-ghost btn-prioridade" id="btn-prio-parcelado" aria-pressed="false" data-acao="toggle-prioridade-modal" data-arg="parcelado"></button>
     </div>
 <div class="modal-actions">
-      <button type="button" class="btn btn-danger" onclick="excluirDoModal('parcelado')" style="margin-right:auto;"><svg class="ic" aria-hidden="true" focusable="false"><use href="#ic-delete"></use></svg> Excluir</button>
-      <button type="button" class="btn btn-ghost" onclick="closeModal('modal-par')">Cancelar</button>
-      <button type="button" class="btn btn-primary" onclick="salvarEdicaoPar()">Salvar</button>
+      <button type="button" class="btn btn-danger" data-acao="excluir-do-modal" data-arg="parcelado" style="margin-right:auto;"><svg class="ic" aria-hidden="true" focusable="false"><use href="#ic-delete"></use></svg> Excluir</button>
+      <button type="button" class="btn btn-ghost" data-acao="fechar-modal" data-arg="modal-par">Cancelar</button>
+      <button type="button" class="btn btn-primary" data-acao="salvar-edicao-par">Salvar</button>
     </div>
   </div>
 </div>
@@ -690,13 +692,13 @@ input,select{min-height:48px;}
       </div>
     </div>
         <div class="modal-acoes-extra">
-      <button type="button" class="btn btn-ghost btn-prioridade" id="btn-prio-pontual" aria-pressed="false" onclick="togglePrioridadeModal('pontual')"></button>
-      <button type="button" class="btn btn-ghost" onclick="repetirPontualTodoMes()">Repetir todo mês</button>
+      <button type="button" class="btn btn-ghost btn-prioridade" id="btn-prio-pontual" aria-pressed="false" data-acao="toggle-prioridade-modal" data-arg="pontual"></button>
+      <button type="button" class="btn btn-ghost" data-acao="repetir-pontual">Repetir todo mês</button>
     </div>
 <div class="modal-actions">
-      <button type="button" class="btn btn-danger" onclick="excluirDoModal('pontual')" style="margin-right:auto;"><svg class="ic" aria-hidden="true" focusable="false"><use href="#ic-delete"></use></svg> Excluir</button>
-      <button type="button" class="btn btn-ghost" onclick="closeModal('modal-pont')">Cancelar</button>
-      <button type="button" class="btn btn-primary" onclick="salvarEdicaoPont()">Salvar</button>
+      <button type="button" class="btn btn-danger" data-acao="excluir-do-modal" data-arg="pontual" style="margin-right:auto;"><svg class="ic" aria-hidden="true" focusable="false"><use href="#ic-delete"></use></svg> Excluir</button>
+      <button type="button" class="btn btn-ghost" data-acao="fechar-modal" data-arg="modal-pont">Cancelar</button>
+      <button type="button" class="btn btn-primary" data-acao="salvar-edicao-pont">Salvar</button>
     </div>
   </div>
 </div>
@@ -707,8 +709,21 @@ input,select{min-height:48px;}
     <div class="modal-title" style="justify-content:center;" id="confirm-title">Excluir?</div>
     <p style="font-size:13px;color:var(--muted);" id="confirm-msg">Ação irreversível.</p>
     <div class="modal-actions" style="justify-content:center;margin-top:20px;">
-      <button type="button" class="btn btn-ghost" onclick="closeModal('modal-confirm')">Cancelar</button>
+      <button type="button" class="btn btn-ghost" data-acao="fechar-modal" data-arg="modal-confirm">Cancelar</button>
       <button type="button" class="btn btn-danger" id="confirm-ok-btn">Excluir</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-sync-conflito">
+  <div class="modal-box" style="max-width:360px;text-align:center;">
+    <div style="font-size:36px;margin-bottom:10px; color:var(--primary);"><svg class="ic" style="font-size:40px;" aria-hidden="true" focusable="false"><use href="#ic-cloud_upload"></use></svg></div>
+    <div class="modal-title" style="justify-content:center;">Dados diferentes na nuvem</div>
+    <p style="font-size:13px;color:var(--muted);">Este aparelho tem alterações que ainda não subiram, e a nuvem tem uma versão mais nova (de outro aparelho, provavelmente). Quais dados você quer manter?</p>
+    <div class="modal-actions" style="flex-direction:column;gap:8px;margin-top:20px;">
+      <button type="button" class="btn btn-primary" data-acao="resolver-conflito-sync" data-arg="local" style="width:100%;">Manter dados deste aparelho</button>
+      <button type="button" class="btn btn-ghost" data-acao="resolver-conflito-sync" data-arg="nuvem" style="width:100%;">Baixar dados da nuvem</button>
+      <button type="button" class="btn btn-ghost" data-acao="fechar-modal" data-arg="modal-sync-conflito" style="width:100%;">Agora não</button>
     </div>
   </div>
 </div>
@@ -721,8 +736,8 @@ input,select{min-height:48px;}
       <input id="msaldo-valor" type="text" inputmode="decimal" placeholder="Ex: 3.500,00"/>
     </div>
     <div class="modal-actions">
-      <button type="button" class="btn btn-ghost" onclick="closeModal('modal-saldo')">Cancelar</button>
-      <button type="button" class="btn btn-primary" onclick="salvarSaldo()">Salvar</button>
+      <button type="button" class="btn btn-ghost" data-acao="fechar-modal" data-arg="modal-saldo">Cancelar</button>
+      <button type="button" class="btn btn-primary" data-acao="salvar-saldo">Salvar</button>
     </div>
   </div>
 </div>
@@ -732,21 +747,21 @@ input,select{min-height:48px;}
   <div class="sheet-box">
     <div class="sheet-head">
       <div class="modal-title" id="nc-titulo">Nova conta</div>
-      <button type="button" class="sheet-close" aria-label="Fechar" onclick="closeModal('modal-nova-conta')"><svg class="ic" aria-hidden="true" focusable="false"><use href="#ic-close"></use></svg></button>
+      <button type="button" class="sheet-close" aria-label="Fechar" data-acao="fechar-modal" data-arg="modal-nova-conta"><svg class="ic" aria-hidden="true" focusable="false"><use href="#ic-close"></use></svg></button>
     </div>
     <div class="sub-tabs" role="group" aria-label="Tipo de conta">
-      <button type="button" class="sub-tab-btn" id="nc-tipo-fixa" aria-pressed="true" onclick="selecionarTipoNovaConta('fixa')">Fixa</button>
-      <button type="button" class="sub-tab-btn" id="nc-tipo-parcelada" aria-pressed="false" onclick="selecionarTipoNovaConta('parcelada')">Parcelada</button>
-      <button type="button" class="sub-tab-btn" id="nc-tipo-pontual" aria-pressed="false" onclick="selecionarTipoNovaConta('pontual')">Pontual</button>
+      <button type="button" class="sub-tab-btn" id="nc-tipo-fixa" aria-pressed="true" data-acao="selecionar-tipo-nova-conta" data-arg="fixa">Fixa</button>
+      <button type="button" class="sub-tab-btn" id="nc-tipo-parcelada" aria-pressed="false" data-acao="selecionar-tipo-nova-conta" data-arg="parcelada">Parcelada</button>
+      <button type="button" class="sub-tab-btn" id="nc-tipo-pontual" aria-pressed="false" data-acao="selecionar-tipo-nova-conta" data-arg="pontual">Pontual</button>
     </div>
     <div class="form-group full" style="margin-bottom:14px;">
       <label for="nc-valor">Valor</label>
-      <input class="nc-valor" id="nc-valor" type="text" inputmode="numeric" placeholder="R$ 0,00" autocomplete="off" oninput="mascararValorNovaConta(this)"/>
+      <input class="nc-valor" id="nc-valor" type="text" inputmode="numeric" placeholder="R$ 0,00" autocomplete="off" data-acao="mascarar-valor-nova-conta" data-evento="input"/>
     </div>
     <div class="form-grid">
-      <div class="form-group full"><label for="nc-nome">Nome</label><input id="nc-nome" placeholder="Ex: Internet, Aluguel…" autocomplete="off" oninput="sugerirNovaConta(this.value)"/></div>
-      <div class="form-group"><label for="nc-venc">Dia de vencimento (opcional)</label><input id="nc-venc" type="number" min="1" max="31" placeholder="Ex: 10" inputmode="numeric" oninput="marcarManualNovaConta('venc')"/></div>
-      <div class="form-group"><label for="nc-cat">Categoria</label><select id="nc-cat" onchange="marcarManualNovaConta('cat')"></select></div>
+      <div class="form-group full"><label for="nc-nome">Nome</label><input id="nc-nome" placeholder="Ex: Internet, Aluguel…" autocomplete="off" data-acao="sugerir-nova-conta" data-evento="input"/></div>
+      <div class="form-group"><label for="nc-venc">Dia de vencimento (opcional)</label><input id="nc-venc" type="number" min="1" max="31" placeholder="Ex: 10" inputmode="numeric" data-acao="marcar-manual-nova-conta" data-evento="input" data-arg="venc"/></div>
+      <div class="form-group"><label for="nc-cat">Categoria</label><select id="nc-cat" data-acao="marcar-manual-nova-conta" data-evento="change" data-arg="cat"></select></div>
       <div class="form-group" id="nc-parcelas-atual-wrap" style="display:none;"><label for="nc-atual">Parcela atual</label><input id="nc-atual" type="number" min="1" value="1" inputmode="numeric"/></div>
       <div class="form-group" id="nc-parcelas-total-wrap" style="display:none;"><label for="nc-total">Total de parcelas</label><input id="nc-total" type="number" min="1" value="12" inputmode="numeric"/></div>
     </div>
@@ -756,7 +771,7 @@ input,select{min-height:48px;}
         <div class="form-group full"><label for="nc-link">Link do boleto/site</label><input id="nc-link" placeholder="https://..." autocomplete="off"/></div>
       </div>
     </details>
-    <button type="button" class="btn btn-primary nc-salvar" onclick="salvarNovaConta()">Salvar conta</button>
+    <button type="button" class="btn btn-primary nc-salvar" data-acao="salvar-nova-conta">Salvar conta</button>
   </div>
 </div>
 
@@ -781,7 +796,10 @@ function load(k,d){
   }
 }
 function save(k,v){
-  if(storageSet(k, JSON.stringify(v))) return true;
+  if(storageSet(k, JSON.stringify(v))){
+    if(typeof syncMarcarDirty === 'function') syncMarcarDirty(k);
+    return true;
+  }
   toast('Erro ao salvar. Verifique o armazenamento do navegador.', true);
   return false;
 }
@@ -1033,6 +1051,7 @@ function toggleConfig() {
   } else {
      syncConfigButtons();
      syncBackupStatus();
+     if(typeof renderSyncSection === 'function') renderSyncSection();
      ov.classList.add('open');
   }
 }
@@ -1120,7 +1139,7 @@ function renderBottomBar() {
     var html = '';
     abas.forEach(function(aba, idx){
         if(idx === 2){
-            html += '<button type="button" class="bb-add" aria-label="Nova conta" onclick="abrirNovaConta()">' +
+            html += '<button type="button" class="bb-add" aria-label="Nova conta" data-acao="abrir-nova-conta">' +
                     icone('add')+'<span>Nova</span></button>';
         }
         var isActive = (activeTab === aba.id
@@ -1128,7 +1147,7 @@ function renderBottomBar() {
         var rotulo = rotuloAba(aba.id);
         html += '<button type="button" class="bb-item '+(isActive?'active':'')+'" data-id="'+aba.id+'"'
               + (isActive ? ' aria-current="page"' : '')
-              + ' onclick="switchSection(\''+aba.id+'\')">'
+              + ' data-acao="switch-section" data-arg="'+aba.id+'">'
               + icone(aba.icon)
               + '<span>'+esc(rotulo)+'</span></button>';
     });
@@ -1185,21 +1204,21 @@ function rotuloGastosReferencia(){
 function htmlChipsMes(){
   var html = '<span class="mes-chip">' + icone('calendar_today') + rotuloGastosReferencia() + '</span>';
   if(!ehMesAtual()){
-    html += '<button type="button" class="mes-chip mes-chip-voltar" onclick="voltarHoje()">'
+    html += '<button type="button" class="mes-chip mes-chip-voltar" data-acao="voltar-hoje">'
       + icone('history') + 'Voltar ao atual</button>';
   }
   return '<div class="mes-chips">' + html + '</div>';
 }
 function htmlSeletorMes(){
   return '<div class="mes-seletor">'
-    + '<button type="button" class="mes-nome-btn" onclick="abrirSeletorMes()"'
+    + '<button type="button" class="mes-nome-btn" data-acao="abrir-seletor-mes"'
     +   ' aria-label="Mês selecionado: ' + MESES[mesAtual-1] + ' de ' + anoAtual + '. Toque para escolher outro mês">'
     +   '<span class="mes-nome">' + MESES[mesAtual-1] + '</span>'
     +   '<span class="mes-ano">' + anoAtual + '</span>'
     +   icone('expand_more')
     + '</button>'
-    + '<button type="button" class="mes-arrow" aria-label="Mês anterior" onclick="mudarMes(-1)">' + icone('chevron_left') + '</button>'
-    + '<button type="button" class="mes-arrow" aria-label="Próximo mês" onclick="mudarMes(1)">' + icone('chevron_right') + '</button>'
+    + '<button type="button" class="mes-arrow" aria-label="Mês anterior" data-acao="mudar-mes" data-arg="-1">' + icone('chevron_left') + '</button>'
+    + '<button type="button" class="mes-arrow" aria-label="Próximo mês" data-acao="mudar-mes" data-arg="1">' + icone('chevron_right') + '</button>'
     + '</div>'
     + htmlChipsMes();
 }
@@ -1230,13 +1249,13 @@ function renderSeletorMes(){
     return '<button type="button" class="' + classes + '"'
       + ' aria-label="Ir para ' + nome + ' de ' + anoSeletorMes + '"'
       + (anoSeletorMes === anoAtual && mes === mesAtual ? ' aria-current="true"' : '')
-      + ' onclick="irParaMes(' + anoSeletorMes + ',' + mes + ')">' + nome.slice(0,3) + '</button>';
+      + ' data-acao="ir-para-mes" data-arg="' + anoSeletorMes + '" data-arg2="' + mes + '">' + nome.slice(0,3) + '</button>';
   }).join('');
   body.innerHTML =
     '<div class="mes-ano-nav">'
-    + '<button type="button" class="mes-arrow" aria-label="Ano anterior" onclick="mudarAnoSeletor(-1)">' + icone('chevron_left') + '</button>'
+    + '<button type="button" class="mes-arrow" aria-label="Ano anterior" data-acao="mudar-ano-seletor" data-arg="-1">' + icone('chevron_left') + '</button>'
     + '<span class="ano">' + anoSeletorMes + '</span>'
-    + '<button type="button" class="mes-arrow" aria-label="Próximo ano" onclick="mudarAnoSeletor(1)">' + icone('chevron_right') + '</button>'
+    + '<button type="button" class="mes-arrow" aria-label="Próximo ano" data-acao="mudar-ano-seletor" data-arg="1">' + icone('chevron_right') + '</button>'
     + '</div>'
     + '<div class="mes-grade">' + grade + '</div>'
     + '<p class="mes-picker-nota">A fatura de um mês refere-se aos gastos do mês anterior.</p>';
@@ -1474,7 +1493,7 @@ function buildItemRowHome(i, isPagoStatus) {
 
   var descHtml = i.desc ? '<div style="font-size:11px; color:var(--muted); line-height:1.2; margin-top:2px; font-weight:500;">'+icone('notes','font-size:12px;')+' '+esc(i.desc)+'</div>' : '';
   var linkSeguro = safeLink(i.link);
-  var linkHtml = linkSeguro ? '<a href="'+esc(linkSeguro)+'" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" style="color:var(--text); text-decoration:none; margin-left:6px; flex-shrink:0;" title="Ver Fatura" aria-label="Abrir link da conta">'+icone('link','font-size:18px;')+'</a>' : '';
+  var linkHtml = linkSeguro ? '<a href="'+esc(linkSeguro)+'" target="_blank" rel="noopener noreferrer" data-acao="parar-propagacao" style="color:var(--text); text-decoration:none; margin-left:6px; flex-shrink:0;" title="Ver Fatura" aria-label="Abrir link da conta">'+icone('link','font-size:18px;')+'</a>' : '';
 
   var subPartes = [esc(i.cat)];
   if(i.tipo === 'parcelado') subPartes.push(esc(i.sub));
@@ -1483,8 +1502,8 @@ function buildItemRowHome(i, isPagoStatus) {
   if(!chip && i.venc) subPartes.push('Dia ' + i.venc);
   var subHtml = subPartes.join(' · ') + (chip ? ' ' + chip : '');
 
-  var editClick = 'onclick="editarDaHome(\''+i.tipo+'\', '+i.realId+')"';
-  var chkClick = 'onclick="event.stopPropagation(); togglePago(\''+i.id+'\')"';
+  var editClick = 'data-acao="editar-da-home" data-arg="'+i.tipo+'" data-arg2="'+i.realId+'"';
+  var chkClick = 'data-acao="toggle-pago" data-arg="'+i.id+'"';
 
   return '<div class="item-row'+(isPagoStatus?' pago-row':'')+'" data-item-id="'+i.id+'" '+editClick+'>' +
                 '<button type="button" class="check-btn '+(isPagoStatus?'checked':'')+'" aria-label="'+(isPagoStatus?'Desmarcar como paga':'Marcar como paga')+'" '+chkClick+'>'+icone('check','font-size:18px;')+'</button>' +
@@ -1493,7 +1512,7 @@ function buildItemRowHome(i, isPagoStatus) {
                   '<div class="item-nome"><span class="item-nome-text">'+esc(i.nome)+'</span>'+prioHtml+linkHtml+'</div>' +
                   '<div class="item-sub">'+subHtml+'</div>'+descHtml+
                 '</div>' +
-                '<div class="item-valor" style="'+(i.tipo==="fixo"&&!i.valor?'color:var(--warning);font-size:12px;cursor:pointer;':'')+'"'+(i.tipo==="fixo"&&!i.valor?' onclick="editarDaHome(\'fixo\','+i.realId+')"':'')+'>'+  (i.tipo==="fixo"&&!i.valor?''+icone('attach_money','font-size:18px;vertical-align:middle;')+'':fmt(i.valor))+'</div>' +
+                '<div class="item-valor" style="'+(i.tipo==="fixo"&&!i.valor?'color:var(--warning);font-size:12px;cursor:pointer;':'')+'"'+(i.tipo==="fixo"&&!i.valor?' data-acao="editar-da-home" data-arg="fixo" data-arg2="'+i.realId+'"':'')+'>'+  (i.tipo==="fixo"&&!i.valor?''+icone('attach_money','font-size:18px;vertical-align:middle;')+'':fmt(i.valor))+'</div>' +
             '</div>';
 }
 
@@ -1542,7 +1561,7 @@ function buildHeroFatura(total, pago, pendentesRaw){
     + '<div class="hero-progress-meta"><span>'+fmt(pago)+' de '+fmt(total)+' pagos</span><span class="pct">'+pct+'%</span></div>'
     + '<div class="hero-divider"></div>'
     + '<div class="hero-grid">'
-    +   '<button type="button" class="hero-info" onclick="switchSection(\'dinheiro\')" aria-label="Ver renda do mês">'
+    +   '<button type="button" class="hero-info" data-acao="switch-section" data-arg="dinheiro" aria-label="Ver renda do mês">'
     +     '<span class="lbl">'+'Sobra estimada'+'</span>' + sobraHtml
     +   '</button>'
     +   '<div class="hero-info"><span class="lbl">'+'Próximo vencimento'+'</span>'
@@ -1612,7 +1631,7 @@ function renderMes(el){
     function chip(status, rotulo, qtd){
       var ativo = filtroStatusHome === status;
       return '<button type="button" class="status-chip'+(ativo?' active':'')+'" aria-pressed="'+(ativo?'true':'false')+'"'
-        + ' onclick="setFiltroStatusHome(\''+status+'\')">'+rotulo+' ('+qtd+')</button>';
+        + ' data-acao="filtro-status-home" data-arg="'+status+'">'+rotulo+' ('+qtd+')</button>';
     }
     var resumoRecolhida = pendentesRaw.length
       + (pendentesRaw.length === 1 ? ' pendente' : ' pendentes')
@@ -1631,7 +1650,7 @@ function renderMes(el){
               '</div>'+
             '</div>'+
           '</div>'+
-          '<button type="button" id="btn-recolher-fatura" onclick="toggleFaturaRecolhida()" title="'+rotuloRecolher+'" aria-label="'+rotuloRecolher+'" aria-expanded="'+(faturaRecolhida?'false':'true')+'" style="background:none;border:none;cursor:pointer;color:var(--muted);width:40px;height:40px;flex-shrink:0;display:flex;align-items:center;justify-content:center;border-radius:50%;">'+
+          '<button type="button" id="btn-recolher-fatura" data-acao="toggle-fatura-recolhida" title="'+rotuloRecolher+'" aria-label="'+rotuloRecolher+'" aria-expanded="'+(faturaRecolhida?'false':'true')+'" style="background:none;border:none;cursor:pointer;color:var(--muted);width:40px;height:40px;flex-shrink:0;display:flex;align-items:center;justify-content:center;border-radius:50%;">'+
             icone(faturaRecolhida ? 'expand_more' : 'expand_less','font-size:22px;')+
           '</button>'+
         '</div>'+
@@ -1741,7 +1760,7 @@ function renderDinheiro(el){
       + '<div class="resumo-label">'+icone('account_balance_wallet')+'Renda do Mês'+'</div>'
       + '<div class="empty-premium" style="padding:26px 10px 8px;">'+icone('money_off')
       + '<p>Nenhuma renda definida para '+MESES[mesAtual-1]+'. Defina para ver a sobra estimada e o comprometimento.</p>'
-      + '<button type="button" class="btn btn-primary" onclick="abrirEditSaldo()">'+icone('add')+' Definir renda</button></div>'
+      + '<button type="button" class="btn btn-primary" data-acao="abrir-edit-saldo">'+icone('add')+' Definir renda</button></div>'
       + '</section>'
       + '<div class="metric-grid">'
       + '<div class="metric-card"><div class="lbl">'+icone('receipt_long')+'Total da fatura</div><div class="val">'+fmt(total)+'</div></div>'
@@ -1764,8 +1783,8 @@ function renderDinheiro(el){
     + '<div class="comprometimento-bg" role="progressbar" aria-label="Comprometimento da renda" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+Math.min(pctComp,100)+'">'
     + '<div class="comprometimento-fill '+classeComp+'" style="width:'+Math.min(pctComp,100)+'%"></div></div>'
     + '<div class="action-row" style="justify-content:flex-start;margin-top:8px;">'
-    + '<button type="button" class="btn btn-ghost" onclick="abrirEditSaldo()">'+icone('edit','font-size:16px;')+(renda.herdada ? ' Ajustar renda' : ' Editar renda')+'</button>'
-    + (renda.herdada ? '' : '<button type="button" class="btn btn-danger" aria-label="Remover renda" onclick="removerSaldo()">'+icone('delete','font-size:16px;')+'</button>')
+    + '<button type="button" class="btn btn-ghost" data-acao="abrir-edit-saldo">'+icone('edit','font-size:16px;')+(renda.herdada ? ' Ajustar renda' : ' Editar renda')+'</button>'
+    + (renda.herdada ? '' : '<button type="button" class="btn btn-danger" aria-label="Remover renda" data-acao="remover-saldo">'+icone('delete','font-size:16px;')+'</button>')
     + '</div></section>'
     + '<div class="metric-grid">'
     + '<div class="metric-card"><div class="lbl">'+icone('savings')+'Sobra estimada</div>'
@@ -1853,11 +1872,11 @@ function htmlMesesAnteriores(curKey){
           }).join('')
         + '<div class="hist-total-linha"><span>Pago <strong>'+fmt(pgt)+'</strong></span><span>Total <strong>'+fmt(tot)+'</strong></span></div>'
         + '<div class="action-row" style="justify-content:flex-start;">'
-        + '<button type="button" class="btn btn-danger btn-sm" onclick="excluirMesHistorico(\''+key+'\')">'
+        + '<button type="button" class="btn btn-danger btn-sm" data-acao="excluir-mes-historico" data-arg="'+key+'">'
         + icone('delete','font-size:16px;')+' Apagar mês</button></div>';
     }
     return '<div class="hist-mes-bloco">'
-      + '<button type="button" class="hist-mes-btn" aria-expanded="'+(aberto?'true':'false')+'" onclick="toggleMesVisao(\''+key+'\')">'
+      + '<button type="button" class="hist-mes-btn" aria-expanded="'+(aberto?'true':'false')+'" data-acao="toggle-mes-visao" data-arg="'+key+'">'
       + '<span>'+fmtMes(key)+' <span class="chip-status '+(pctMes===100?'ok':'')+'">'+pctMes+'% pago</span></span>'
       + '<span class="total">'+fmt(tot)+'</span>'
       + icone(aberto ? 'expand_less' : 'expand_more','color:var(--muted);')
@@ -1873,7 +1892,7 @@ function renderVisao(el){
   if(!fixos.length&&!parcelados.length&&!pontuais.length){
     el.innerHTML=htmlLinhaMes()+'<div class="resumo-card"><div class="empty-premium">'+icone('bar_chart')
       +'<p>Cadastre contas para ver a visão geral.</p>'
-      +'<button type="button" class="btn btn-primary" onclick="abrirNovaConta()">'+icone('add')+' Nova conta</button></div></div>';
+      +'<button type="button" class="btn btn-primary" data-acao="abrir-nova-conta">'+icone('add')+' Nova conta</button></div></div>';
     return;
   }
   var curKey=mesKey();
@@ -1905,7 +1924,7 @@ function renderVisao(el){
   var html = htmlLinhaMes()
     + '<div class="lista-card" style="padding:8px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;">'
     + '<span style="font-size:15px;font-weight:600;display:flex;align-items:center;gap:8px;">'+icone('receipt_long','color:var(--primary);')+'Exportar fatura</span>'
-    + '<button type="button" class="btn btn-ghost btn-sm" onclick="exportarResumo()">'+icone('ios_share','font-size:18px;')+' Compartilhar</button>'
+    + '<button type="button" class="btn btn-ghost btn-sm" data-acao="exportar-resumo">'+icone('ios_share','font-size:18px;')+' Compartilhar</button>'
     + '</div>';
   // Hero da visão
   html += '<section class="resumo-card" aria-label="Resumo do mês">'
@@ -2001,21 +2020,21 @@ function renderVisao(el){
 
 function buildFiltroPills(cats, filtroCurrent, fnName){
   if(!cats.length) return '';
-  var fnRef = 'setFiltroContas'; // filtro por categoria só existe em Contas
+  // filtro por categoria só existe em Contas
   var html = '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px;">';
   cats.forEach(function(cat){
     var active = filtroCurrent === cat;
     var border = active ? 'var(--primary)' : 'var(--border)';
     var bg     = active ? 'var(--primary)' : 'var(--surface)';
     var color  = active ? '#fff' : 'var(--text)';
-    var safeCat = escAttr(cat);
-    html += '<button type="button" onclick="'+fnRef+'(\''+safeCat+'\')" '+
+    var safeCat = esc(cat);
+    html += '<button type="button" data-acao="filtro-contas" data-arg="'+safeCat+'" '+
       'style="padding:5px 12px;border-radius:20px;border:1px solid '+border+';'+
       'background:'+bg+';color:'+color+';'+
       'font-size:12px;font-weight:500;cursor:pointer;font-family:inherit;">'+esc(cat)+'</button>';
   });
   if(filtroCurrent){
-    html += '<button type="button" onclick="'+fnRef+'(\'\')  " '+
+    html += '<button type="button" data-acao="filtro-contas" data-arg="" '+
       'style="padding:5px 12px;border-radius:20px;border:1px solid var(--border);background:transparent;color:var(--muted);font-size:12px;cursor:pointer;font-family:inherit;">✕ Limpar</button>';
   }
   html += '</div>';
@@ -2031,17 +2050,17 @@ function renderContas(el){
   el=el||document.getElementById('main-content');
   try {
     var subHtml='<div class="sub-tabs">'+
-      '<button type="button" class="sub-tab-btn'+(activeSubTab==='fixos'?' active':'')+'" onclick="switchSubTab(\'fixos\')">'+icone('autorenew','font-size:16px;')+' Fixos</button>'+
-      '<button type="button" class="sub-tab-btn'+(activeSubTab==='parcelados'?' active':'')+'" onclick="switchSubTab(\'parcelados\')">'+icone('calendar_today','font-size:16px;')+' Parcelados</button>'+
-      '<button type="button" class="sub-tab-btn'+(activeSubTab==='pontuais'?' active':'')+'" onclick="switchSubTab(\'pontuais\')">'+icone('bolt','font-size:16px;')+' Pontuais</button>'+
+      '<button type="button" class="sub-tab-btn'+(activeSubTab==='fixos'?' active':'')+'" data-acao="switch-sub-tab" data-arg="fixos">'+icone('autorenew','font-size:16px;')+' Fixos</button>'+
+      '<button type="button" class="sub-tab-btn'+(activeSubTab==='parcelados'?' active':'')+'" data-acao="switch-sub-tab" data-arg="parcelados">'+icone('calendar_today','font-size:16px;')+' Parcelados</button>'+
+      '<button type="button" class="sub-tab-btn'+(activeSubTab==='pontuais'?' active':'')+'" data-acao="switch-sub-tab" data-arg="pontuais">'+icone('bolt','font-size:16px;')+' Pontuais</button>'+
     '</div>';
 
     var buscaHtml = '<div class="busca-contas"><div class="search-input-wrapper">'
       + icone('search')
       + '<input type="text" id="busca-contas-input" placeholder="Buscar conta..." autocomplete="off"'
-      + ' value="'+esc(termoBuscaContas)+'" oninput="executarPesquisaContas(this.value)">'
+      + ' value="'+esc(termoBuscaContas)+'" data-acao="pesquisa-contas" data-evento="input">'
       + (termoBuscaContas
-          ? '<button type="button" class="top-btn" aria-label="Limpar busca" onclick="executarPesquisaContas(\'\')" style="padding:4px;">'+icone('close','font-size:18px;')+'</button>'
+          ? '<button type="button" class="top-btn" aria-label="Limpar busca" data-acao="pesquisa-contas" data-arg="" style="padding:4px;">'+icone('close','font-size:18px;')+'</button>'
           : '')
       + '</div></div>';
     var content='';
@@ -2067,7 +2086,7 @@ function resumoSubAba(iconeNome, titulo, quantidade, rotuloQtd, total, rotuloTot
 }
 function vazioContas(iconeNome, texto, tipoNovaConta, rotuloBotao){
   return '<div class="empty-premium">'+icone(iconeNome)+'<p>'+texto+'</p>'
-    + '<button type="button" class="btn btn-primary" onclick="abrirNovaConta(\''+tipoNovaConta+'\')">'
+    + '<button type="button" class="btn btn-primary" data-acao="abrir-nova-conta" data-arg="'+tipoNovaConta+'">'
     + icone('add')+' '+rotuloBotao+'</button></div>';
 }
 function avatarCategoria(cat){
@@ -2088,7 +2107,7 @@ function buildFixosHtml(){
     +'<div class="lista-card">'
     +'<div class="lista-head">'
     +'<span class="titulo">'+icone('autorenew')+'Suas Contas Fixas'+'</span>'
-    +'<button type="button" class="btn btn-ghost btn-sm" onclick="abrirNovaConta(\'fixa\')">'+icone('add','font-size:16px;')+' Nova fixa</button></div>'
+    +'<button type="button" class="btn btn-ghost btn-sm" data-acao="abrir-nova-conta" data-arg="fixa">'+icone('add','font-size:16px;')+' Nova fixa</button></div>'
     +'<div id="list-fixos" class="item-list" style="display:flex; flex-direction:column;">';
 
   if(!filtrados.length) list+= vazioContas('autorenew',
@@ -2099,7 +2118,7 @@ function buildFixosHtml(){
     var comecou = fixoAtivoNoMes(f, mesKey());
     var inicioText = f.inicio ? ' <span class="venc-text">· '+(comecou ? 'desde ' : 'começa ')+rotuloInicioFixo(f)+'</span>' : '';
     var chipInicio = comecou ? '' : ' <span class="chip-status">Começa '+rotuloInicioFixo(f)+'</span>';
-    return '<div class="item-row" onclick="openEditFixo('+f.id+')">'+avatarCategoria(f.cat)+
+    return '<div class="item-row" data-acao="abrir-edit-fixo" data-arg="'+f.id+'">'+avatarCategoria(f.cat)+
            '<div class="item-info"><div class="item-nome"><span class="item-nome-text">'+esc(f.nome)+'</span>'+chipInicio+'</div><div class="item-sub">'+esc(f.cat)+vencText+inicioText+'</div></div>'+
            '<div class="item-valor"'+(comecou?'':' style="opacity:.45;"')+'>'+fmt(valorFixoNoMes(f, mesKey()))+'</div></div>';
   }).join('');
@@ -2122,7 +2141,7 @@ function buildParceladosHtml(){
     +'<div class="lista-card">'
     +'<div class="lista-head">'
     +'<span class="titulo">'+icone('calendar_today')+'Parcelados Ativos'+'</span>'
-    +'<button type="button" class="btn btn-ghost btn-sm" onclick="abrirNovaConta(\'parcelada\')">'+icone('add','font-size:16px;')+' Novo parcelado</button></div>'
+    +'<button type="button" class="btn btn-ghost btn-sm" data-acao="abrir-nova-conta" data-arg="parcelada">'+icone('add','font-size:16px;')+' Novo parcelado</button></div>'
     +'<div id="list-parc" class="item-list" style="display:flex; flex-direction:column;">';
 
   if(!filtrados.length) list+= vazioContas('calendar_today',
@@ -2146,7 +2165,7 @@ function buildParceladosHtml(){
       prog = Math.round((numero - 1) / p.total * 100);
       if(rest === 1) chip = ' <span class="chip-status alerta">Última</span>';
     }
-    return '<div class="item-row" onclick="openEditPar('+p.id+')">'+avatarCategoria(p.cat)+
+    return '<div class="item-row" data-acao="abrir-edit-par" data-arg="'+p.id+'">'+avatarCategoria(p.cat)+
            '<div class="item-info"><div class="item-nome"><span class="item-nome-text">'+esc(p.nome)+'</span>'+chip+'</div>'+
            '<div class="item-sub">'+esc(p.cat)+' · '+rotulo+vencText+'</div>'+
            '<div class="progresso-parc"><div style="width:'+Math.min(Math.max(prog,0),100)+'%"></div></div></div>'+
@@ -2171,7 +2190,7 @@ function buildPontuaisHtml(){
     +'<div class="lista-card">'
     +'<div class="lista-head">'
     +'<span class="titulo">'+icone('bolt')+'Contas Pontuais'+'</span>'
-    +'<button type="button" class="btn btn-ghost btn-sm" onclick="abrirNovaConta(\'pontual\')">'+icone('add','font-size:16px;')+' Nova pontual</button></div>'
+    +'<button type="button" class="btn btn-ghost btn-sm" data-acao="abrir-nova-conta" data-arg="pontual">'+icone('add','font-size:16px;')+' Nova pontual</button></div>'
     +'<div id="list-pont" class="item-list" style="display:flex; flex-direction:column;">';
 
   if(!filtrados.length) list+= vazioContas('bolt',
@@ -2180,7 +2199,7 @@ function buildPontuaisHtml(){
   else list+=filtrados.map(function(pt){
     var vencText = pt.venc ? ' <span class="venc-text">· Dia '+pt.venc+'</span>' : '';
     var chipMes = pt.mes === mesKey() ? ' <span class="chip-status">Este mês</span>' : '';
-    return '<div class="item-row" onclick="openEditPont('+pt.id+')">'+avatarCategoria(pt.cat)+
+    return '<div class="item-row" data-acao="abrir-edit-pont" data-arg="'+pt.id+'">'+avatarCategoria(pt.cat)+
            '<div class="item-info"><div class="item-nome"><span class="item-nome-text">'+esc(pt.nome)+'</span>'+chipMes+'</div><div class="item-sub">'+fmtMes(pt.mes)+' · '+esc(pt.cat)+vencText+'</div></div>'+
            '<div class="item-valor">'+fmt(pt.valor)+'</div></div>';
   }).join('');
@@ -2612,7 +2631,7 @@ function esc(s){
   return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
     .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 }
-// Escapa texto para uso dentro de onclick="fn('...')"
+// Escapa texto para uso dentro de atributo HTML entre aspas
 function escAttr(s){
   return String(s||'').replace(/&/g,'&amp;').replace(/\\/g,'\\\\')
     .replace(/'/g,"\\'").replace(/"/g,'&quot;')
@@ -2703,6 +2722,438 @@ document.addEventListener('visibilitychange', function(){
   checkViradadeMes();
   switchSection('mes', true);
 })();
+
+// ── Conta e sincronização (Supabase, fetch direto — sem SDK/CDN) ──
+// Preencher com os dados do projeto Supabase (Settings → API):
+// SUPABASE_URL = Project URL; SUPABASE_ANON_KEY = chave anon/public.
+// Vazios = sincronização desligada e app idêntico ao de hoje.
+var SUPABASE_URL = 'https://cwrmghqhsusflvbnfjnh.supabase.co';
+var SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImN3cm1naHFoc3VzZmx2Ym5mam5oIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc4NjUyMjcsImV4cCI6MjExMzQ0MTIyN30.VlWkkyZg3jICBoEBAvdiq6NzUPyyDowCPUZyJUS7Hk4';
+var SYNC_DEBOUNCE_MS = 2000;
+var _syncPronto = false;
+var _syncSessao = null;
+var _syncMeta = { version: 0, dirty: false, lastSync: null, userId: null };
+var _syncStatus = ''; // '' | sincronizando | ok | pendente | erro | conflito
+var _syncErro = '';
+var _syncTimer = null;
+var _syncOcupado = false;
+var _syncEmailPendente = '';
+var _syncCodigoEnviado = false;
+var _syncConflitoRemoto = null;
+var _syncOnlineOuvindo = false;
+
+function syncConfigurado(){
+  return !!(SUPABASE_URL && SUPABASE_ANON_KEY);
+}
+function syncBaseUrl(){
+  return String(SUPABASE_URL || '').replace(/\/+$/, '');
+}
+function syncCarregarEstado(){
+  var s = load('cm_supabase_session', null);
+  _syncSessao = (isPlainObject(s) && s.access_token && s.refresh_token
+    && isPlainObject(s.user) && s.user.id) ? s : null;
+  var m = load('cm_sync_meta', null);
+  if(isPlainObject(m)){
+    _syncMeta = {
+      version: (typeof m.version === 'number' && isFinite(m.version) && m.version >= 0) ? m.version : 0,
+      dirty: m.dirty === true,
+      lastSync: typeof m.lastSync === 'string' ? m.lastSync : null,
+      userId: typeof m.userId === 'string' ? m.userId : null
+    };
+  }
+}
+function syncSalvarSessao(){
+  if(_syncSessao) storageSet('cm_supabase_session', JSON.stringify(_syncSessao));
+  else storageRemove('cm_supabase_session');
+}
+function syncSalvarMeta(){
+  storageSet('cm_sync_meta', JSON.stringify(_syncMeta));
+}
+function syncLogado(){ return !!(_syncSessao && _syncSessao.user && _syncSessao.user.id); }
+
+// save() chama isto a cada gravação; só chaves do backup marcam dirty.
+function syncMarcarDirty(chave){
+  if(!_syncPronto || !syncConfigurado()) return;
+  if(CM_BACKUP_KEYS.indexOf(chave) === -1) return;
+  if(!_syncMeta.dirty){
+    _syncMeta.dirty = true;
+    syncSalvarMeta();
+  }
+  if(syncLogado()){
+    if(_syncStatus !== 'conflito') _syncStatus = 'pendente';
+    syncAgendarPush();
+    renderSyncSection();
+  }
+}
+function syncAgendarPush(){
+  if(_syncTimer) clearTimeout(_syncTimer);
+  _syncTimer = setTimeout(function(){
+    _syncTimer = null;
+    sincronizarAgora();
+  }, SYNC_DEBOUNCE_MS);
+}
+
+async function supabaseFetch(caminho, opcoes, comAuth){
+  if(typeof fetch !== 'function') throw new Error('offline');
+  var headers = {
+    'apikey': SUPABASE_ANON_KEY,
+    'Content-Type': 'application/json'
+  };
+  if(comAuth && _syncSessao) headers['Authorization'] = 'Bearer ' + _syncSessao.access_token;
+  if(opcoes && opcoes.headers){
+    Object.keys(opcoes.headers).forEach(function(k){ headers[k] = opcoes.headers[k]; });
+  }
+  var res;
+  try {
+    res = await fetch(syncBaseUrl() + caminho, {
+      method: (opcoes && opcoes.method) || 'GET',
+      headers: headers,
+      body: opcoes && opcoes.body !== undefined ? JSON.stringify(opcoes.body) : undefined
+    });
+  } catch(e) {
+    // Rede indisponível/bloqueada: nunca exibir a mensagem crua do
+    // navegador (ex.: "Failed to fetch") — quem chama traduz 'offline'.
+    throw new Error('offline');
+  }
+  var texto = '';
+  try { texto = await res.text(); } catch(e) { texto = ''; }
+  var dados = null;
+  if(texto){ try { dados = JSON.parse(texto); } catch(e) { dados = null; } }
+  return { status: res.status, ok: res.status >= 200 && res.status < 300, dados: dados };
+}
+function syncErroDaResposta(r, padrao){
+  var d = r && r.dados;
+  if(d && (d.msg || d.message || d.error_description || d.error))
+    return String(d.msg || d.message || d.error_description || d.error);
+  return padrao;
+}
+function syncGuardarTokens(dados, emailFallback){
+  if(!dados || !dados.access_token) return false;
+  var usuario = isPlainObject(dados.user) ? dados.user
+    : (_syncSessao && _syncSessao.user) || {};
+  _syncSessao = {
+    access_token: dados.access_token,
+    refresh_token: dados.refresh_token || (_syncSessao && _syncSessao.refresh_token) || '',
+    expires_at: typeof dados.expires_at === 'number'
+      ? dados.expires_at
+      : Math.floor(Date.now() / 1000) + (Number(dados.expires_in) || 3600),
+    user: { id: usuario.id || '', email: usuario.email || emailFallback || '' }
+  };
+  syncSalvarSessao();
+  return !!_syncSessao.user.id;
+}
+async function syncRefreshToken(){
+  if(!_syncSessao || !_syncSessao.refresh_token) return false;
+  try {
+    var r = await supabaseFetch('/auth/v1/token?grant_type=refresh_token', {
+      method: 'POST', body: { refresh_token: _syncSessao.refresh_token }
+    }, false);
+    if(r.ok && syncGuardarTokens(r.dados)) return true;
+  } catch(e) { /* rede: quem chamou decide */ }
+  return false;
+}
+function syncTokenExpirando(){
+  return !_syncSessao || !_syncSessao.expires_at
+    || _syncSessao.expires_at * 1000 < Date.now() + 60000;
+}
+// Chamada autenticada: renova token vencido e, num 401, tenta refresh uma vez.
+// Refresh impossível = desloga (dados locais intactos) e lança 'sessao-expirada'.
+async function syncFetchAutenticado(caminho, opcoes){
+  if(syncTokenExpirando()){
+    if(!(await syncRefreshToken())){
+      syncDeslogarLocal();
+      throw new Error('sessao-expirada');
+    }
+  }
+  var r = await supabaseFetch(caminho, opcoes, true);
+  if(r.status === 401){
+    if(!(await syncRefreshToken())){
+      syncDeslogarLocal();
+      throw new Error('sessao-expirada');
+    }
+    r = await supabaseFetch(caminho, opcoes, true);
+    if(r.status === 401){
+      syncDeslogarLocal();
+      throw new Error('sessao-expirada');
+    }
+  }
+  return r;
+}
+function syncDeslogarLocal(){
+  _syncSessao = null;
+  _syncCodigoEnviado = false;
+  _syncConflitoRemoto = null;
+  syncSalvarSessao();
+  renderSyncSection();
+}
+
+async function syncEnviarCodigo(){
+  if(!syncConfigurado() || _syncOcupado) return;
+  var inp = document.getElementById('sync-email');
+  var email = inp ? String(inp.value || '').trim() : _syncEmailPendente;
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
+    toast('Informe um e-mail válido.', true);
+    return;
+  }
+  _syncOcupado = true; renderSyncSection();
+  try {
+    var r = await supabaseFetch('/auth/v1/otp', {
+      method: 'POST', body: { email: email, create_user: true }
+    }, false);
+    if(!r.ok) throw new Error(syncErroDaResposta(r, 'Não consegui enviar o código.'));
+    _syncEmailPendente = email;
+    _syncCodigoEnviado = true;
+    toast('Código enviado para ' + email + '.');
+  } catch(e) {
+    toast(e && e.message === 'offline'
+      ? 'Sem conexão com o servidor. Verifique sua internet e tente de novo.' : (e.message || 'Não consegui enviar o código.'), true);
+  }
+  _syncOcupado = false; renderSyncSection();
+}
+async function syncEntrar(){
+  if(!syncConfigurado() || _syncOcupado) return;
+  var inp = document.getElementById('sync-codigo');
+  var codigo = inp ? String(inp.value || '').trim() : '';
+  if(!_syncEmailPendente || !codigo){
+    toast('Informe o código recebido por e-mail.', true);
+    return;
+  }
+  _syncOcupado = true; renderSyncSection();
+  try {
+    var r = await supabaseFetch('/auth/v1/verify', {
+      method: 'POST',
+      body: { type: 'email', email: _syncEmailPendente, token: codigo }
+    }, false);
+    if(!r.ok || !syncGuardarTokens(r.dados, _syncEmailPendente))
+      throw new Error(syncErroDaResposta(r, 'Código inválido ou expirado.'));
+    _syncCodigoEnviado = false;
+    if(_syncMeta.userId && _syncMeta.userId !== _syncSessao.user.id){
+      // Outra conta neste aparelho: a versão conhecida não vale para ela.
+      _syncMeta = { version: 0, dirty: _syncMeta.dirty, lastSync: null, userId: _syncSessao.user.id };
+      syncSalvarMeta();
+    }
+    toast('Conta conectada!');
+  } catch(e) {
+    toast(e && e.message === 'offline'
+      ? 'Sem conexão com o servidor. Verifique sua internet e tente de novo.' : (e.message || 'Não consegui entrar.'), true);
+    _syncOcupado = false; renderSyncSection();
+    return;
+  }
+  _syncOcupado = false; renderSyncSection();
+  sincronizarAgora();
+}
+function syncSair(){
+  // Sair nunca apaga os dados locais.
+  if(_syncTimer){ clearTimeout(_syncTimer); _syncTimer = null; }
+  _syncStatus = '';
+  syncDeslogarLocal();
+  toast('Você saiu. Os dados continuam neste aparelho.');
+}
+
+function syncTemDadosLocais(){
+  return fixos.length > 0 || parcelados.length > 0 || pontuais.length > 0
+    || Object.keys(pagamentos).length > 0 || Object.keys(saldos).length > 0;
+}
+// Recarrega o estado em memória a partir do localStorage (após aplicar remoto).
+function recarregarDadosLocais(){
+  fixos = sanitizarItens(load('cm_fixos', []), 'fixo');
+  parcelados = sanitizarItens(load('cm_parcelados', []), 'parcelado');
+  pontuais = sanitizarItens(load('cm_pontuais', []), 'pontual');
+  pagamentos = sanitizarMapaBool(load('cm_pagamentos', {}));
+  overrides = sanitizarMapaNumeros(load('cm_overrides', {}));
+  exclusoes = sanitizarMapaListas(load('cm_exclusoes', {}));
+  saldos = sanitizarSaldos(load('cm_saldos', {}));
+  var prio = load('cm_prioridades', []);
+  prioridades = Array.isArray(prio)
+    ? prio.filter(function(v,i,a){ return typeof v === 'string' && a.indexOf(v) === i; }) : [];
+  parcelados.forEach(function(p){
+    if(!p.inicio){
+      p.inicio = (p.atual > p.total)
+        ? addMesesKey(mesKey(), -p.total)
+        : addMesesKey(mesKey(), -(p.atual - 1));
+    }
+  });
+  pontuais.forEach(function(pt){ if(!pt.mes) pt.mes = mesKey(); });
+  ocultarValores = load('cm_ocultar_valores', false) === true;
+  faturaRecolhida = load('cm_fatura_recolhida', false) === true;
+  var dark = load('cm_dark', null);
+  if(dark !== null) document.body.classList.toggle('dark', dark === true);
+  syncBotaoOlho();
+  syncConfigButtons();
+  syncBackupStatus();
+  rerenderAtual();
+}
+function syncAplicarRemoto(linha){
+  var dados = validarBackup(linha.data); // mesma validação do import
+  aplicarBackup(localStorage, dados);    // grava direto: não marca dirty
+  _syncMeta = {
+    version: linha.version, dirty: false,
+    lastSync: new Date().toISOString(),
+    userId: _syncSessao.user.id
+  };
+  syncSalvarMeta();
+  _syncConflitoRemoto = null;
+  _syncStatus = 'ok'; _syncErro = '';
+  recarregarDadosLocais();
+  renderSyncSection();
+}
+async function syncPush(versaoBase){
+  var novaVersao = Math.max(versaoBase || 0, _syncMeta.version || 0) + 1;
+  var r = await syncFetchAutenticado('/rest/v1/user_state?on_conflict=user_id', {
+    method: 'POST',
+    headers: { 'Prefer': 'resolution=merge-duplicates,return=representation' },
+    body: {
+      user_id: _syncSessao.user.id,
+      data: montarBackup(localStorage),
+      version: novaVersao,
+      updated_at: new Date().toISOString()
+    }
+  });
+  if(!r.ok) throw new Error(syncErroDaResposta(r, 'Não consegui enviar os dados.'));
+  var linha = Array.isArray(r.dados) ? r.dados[0] : r.dados;
+  _syncMeta = {
+    version: linha && typeof linha.version === 'number' ? linha.version : novaVersao,
+    dirty: false,
+    lastSync: new Date().toISOString(),
+    userId: _syncSessao.user.id
+  };
+  syncSalvarMeta();
+  _syncConflitoRemoto = null;
+  _syncStatus = 'ok'; _syncErro = '';
+}
+async function sincronizarAgora(){
+  if(!syncConfigurado() || !syncLogado() || _syncOcupado) return;
+  if(_syncTimer){ clearTimeout(_syncTimer); _syncTimer = null; }
+  _syncOcupado = true;
+  if(_syncStatus !== 'conflito') _syncStatus = 'sincronizando';
+  renderSyncSection();
+  try {
+    var r = await syncFetchAutenticado(
+      '/rest/v1/user_state?select=data,version,updated_at', { method: 'GET' });
+    if(!r.ok) throw new Error(syncErroDaResposta(r, 'Não consegui baixar os dados.'));
+    var linha = Array.isArray(r.dados) ? r.dados[0] : null;
+    if(!linha){
+      await syncPush(_syncMeta.version);
+    } else if(linha.version > _syncMeta.version){
+      var primeiroLoginComDados = _syncMeta.version === 0 && syncTemDadosLocais();
+      if(_syncMeta.dirty || primeiroLoginComDados){
+        _syncConflitoRemoto = linha;
+        _syncStatus = 'conflito';
+        openModal('modal-sync-conflito');
+      } else {
+        syncAplicarRemoto(linha);
+      }
+    } else if(_syncMeta.dirty || linha.version < _syncMeta.version){
+      await syncPush(Math.max(linha.version, _syncMeta.version));
+    } else {
+      _syncMeta.lastSync = new Date().toISOString();
+      _syncMeta.userId = _syncSessao.user.id;
+      syncSalvarMeta();
+      _syncStatus = 'ok'; _syncErro = '';
+    }
+  } catch(e) {
+    if(e && e.message === 'sessao-expirada'){
+      _syncStatus = '';
+      toast('Sessão expirada. Entre de novo para sincronizar.', true);
+    } else {
+      _syncStatus = 'erro';
+      _syncErro = 'Sem conexão — alterações ficam neste aparelho e sobem depois.';
+    }
+  }
+  _syncOcupado = false;
+  renderSyncSection();
+}
+async function resolverConflitoSync(escolha){
+  var linha = _syncConflitoRemoto;
+  closeModal('modal-sync-conflito');
+  if(!linha || !syncLogado()) return;
+  if(escolha === 'nuvem'){
+    try { syncAplicarRemoto(linha); toast('Dados da nuvem aplicados.'); }
+    catch(e) { _syncStatus = 'erro'; _syncErro = 'Dados da nuvem inválidos.'; renderSyncSection(); }
+    return;
+  }
+  // Manter dados deste aparelho: push forçado acima da versão remota.
+  _syncOcupado = true; _syncStatus = 'sincronizando'; renderSyncSection();
+  try {
+    await syncPush(linha.version);
+    toast('Dados deste aparelho enviados.');
+  } catch(e) {
+    _syncStatus = e && e.message === 'sessao-expirada' ? '' : 'erro';
+    if(_syncStatus === 'erro') _syncErro = 'Sem conexão — tente sincronizar de novo.';
+  }
+  _syncOcupado = false; renderSyncSection();
+}
+
+function syncTextoStatus(){
+  if(_syncStatus === 'sincronizando') return 'Sincronizando…';
+  if(_syncStatus === 'conflito') return 'Conflito: escolha quais dados manter.';
+  if(_syncStatus === 'erro') return _syncErro || 'Erro ao sincronizar.';
+  if(_syncMeta.dirty || _syncStatus === 'pendente') return 'Alterações pendentes de envio.';
+  if(_syncMeta.lastSync){
+    var d = new Date(_syncMeta.lastSync);
+    if(!isNaN(d.getTime())){
+      return 'Sincronizado em '
+        + String(d.getDate()).padStart(2,'0') + '/' + String(d.getMonth()+1).padStart(2,'0')
+        + ' às ' + String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0') + '.';
+    }
+  }
+  return 'Conta conectada.';
+}
+function renderSyncSection(){
+  var el = document.getElementById('sync-section');
+  if(!el) return;
+  var sobre = document.getElementById('sobre-texto');
+  if(!syncConfigurado()){
+    el.style.display = 'none';
+    el.innerHTML = '';
+    return;
+  }
+  el.style.display = '';
+  if(sobre) sobre.textContent = 'Contas do Mês — com a conta conectada, seus dados sincronizam na nuvem e você acessa de qualquer aparelho. Sem conta, ficam só neste aparelho.';
+  var html = '<div class="config-section-title">Conta e sincronização</div><div class="config-group">';
+  if(!syncLogado()){
+    html += '<div class="config-appearance-row">'
+      + '<span class="config-row-label"><span class="config-row-icon">' + icone('lock') + '</span>'
+      + '<input id="sync-email" type="email" inputmode="email" autocomplete="email" placeholder="Seu e-mail" value="' + esc(_syncEmailPendente) + '" style="font-size:16px;text-align:left !important;color:var(--text);width:100%;"/></span>'
+      + '<button type="button" class="btn btn-ghost btn-sm" data-acao="sync-enviar-codigo" ' + (_syncOcupado ? 'disabled' : '') + ' style="border-radius:20px;padding:4px 10px;flex-shrink:0;">Enviar código</button>'
+      + '</div>';
+    if(_syncCodigoEnviado){
+      html += '<div class="config-appearance-row">'
+        + '<span class="config-row-label"><span class="config-row-icon">' + icone('check_circle') + '</span>'
+        + '<input id="sync-codigo" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="Código do e-mail" style="font-size:16px;text-align:left !important;color:var(--text);width:100%;"/></span>'
+        + '<button type="button" class="btn btn-primary btn-sm" data-acao="sync-entrar" ' + (_syncOcupado ? 'disabled' : '') + ' style="border-radius:20px;padding:4px 10px;flex-shrink:0;">Entrar</button>'
+        + '</div>';
+    }
+    html += '<div class="config-backup-status">' + icone('info','font-size:17px;color:var(--muted);')
+      + '<span>Entre com o código enviado ao e-mail para sincronizar entre aparelhos. Sem conta, os dados ficam só aqui.</span></div>';
+  } else {
+    html += '<div class="config-appearance-row">'
+      + '<span class="config-row-label"><span class="config-row-icon">' + icone('cloud_upload') + '</span>'
+      + '<span style="min-width:0;overflow:hidden;text-overflow:ellipsis;">' + esc(_syncSessao.user.email || 'Conta conectada') + '</span></span>'
+      + '<button type="button" class="btn btn-ghost btn-sm" data-acao="sync-sair" style="border-radius:20px;padding:4px 10px;flex-shrink:0;">Sair</button>'
+      + '</div>'
+      + '<div class="config-appearance-row">'
+      + '<span class="config-row-label"><span class="config-row-icon">' + icone('autorenew') + '</span>'
+      + '<span style="font-size:14px;color:var(--muted);">' + esc(syncTextoStatus()) + '</span></span>'
+      + '<button type="button" class="btn btn-ghost btn-sm" data-acao="sincronizar-agora" ' + (_syncOcupado ? 'disabled' : '') + ' style="border-radius:20px;padding:4px 10px;flex-shrink:0;">Sincronizar agora</button>'
+      + '</div>';
+  }
+  html += '</div>';
+  el.innerHTML = html;
+}
+function inicializarSync(){
+  syncCarregarEstado();
+  _syncPronto = true;
+  renderSyncSection();
+  if(!syncConfigurado()) return;
+  if(!_syncOnlineOuvindo && typeof window !== 'undefined' && window.addEventListener){
+    _syncOnlineOuvindo = true;
+    window.addEventListener('online', function(){
+      if(syncLogado()) sincronizarAgora();
+    });
+  }
+  if(syncLogado()) sincronizarAgora();
+}
 
 // ── Backup exportar/importar (JSON) ──
 // Exporta só as chaves atuais; backups antigos com chaves legadas
@@ -2891,6 +3342,8 @@ async function importarBackup(file) {
       function(){
         try {
           aplicarBackup(localStorage, dados);
+          // Importado sobe na próxima sincronização.
+          if(typeof syncMarcarDirty === 'function') syncMarcarDirty('cm_fixos');
           toast('Backup importado! Recarregando…');
           setTimeout(function(){ location.reload(); }, 500);
         } catch (e) {
@@ -2901,6 +3354,92 @@ async function importarBackup(file) {
     toast('Não consegui importar: ' + e.message, true);
   }
 }
+
+// ── Delegação de eventos ──
+// O ambiente do Muse bloqueia handlers inline, então toda interação usa
+// data-acao (+ data-arg/data-arg2 e data-evento quando não é clique) e um
+// único despachante no document. Comportamento idêntico ao dos handlers
+// inline anteriores, inclusive stopPropagation onde existia.
+var ACOES = {
+  'switch-section': function(el){ switchSection(el.dataset.arg); },
+  'toggle-ocultar-valores': function(){ toggleOcultarValores(); },
+  'toggle-config': function(){ toggleConfig(); },
+  'config-overlay': function(el, e){ onConfigOverlayClick(e); },
+  'fechar-config': function(){ closeConfig(); },
+  'toggle-dark': function(){ toggleDark(); },
+  'exportar-backup': function(){ exportarBackup(); },
+  'importar-backup': function(el){ importarBackup(el.files[0]); el.value = ''; },
+  'fechar-modal': function(el){ closeModal(el.dataset.arg); },
+  'toggle-prioridade-modal': function(el){ togglePrioridadeModal(el.dataset.arg); },
+  'excluir-do-modal': function(el){ excluirDoModal(el.dataset.arg); },
+  'historico-valores': function(){ historicoValores(editFixId); },
+  'salvar-edicao-fixo': function(){ salvarEdicaoFixo(); },
+  'salvar-edicao-par': function(){ salvarEdicaoPar(); },
+  'salvar-edicao-pont': function(){ salvarEdicaoPont(); },
+  'repetir-pontual': function(){ repetirPontualTodoMes(); },
+  'resolver-conflito-sync': function(el){ resolverConflitoSync(el.dataset.arg); },
+  'salvar-saldo': function(){ salvarSaldo(); },
+  'selecionar-tipo-nova-conta': function(el){ selecionarTipoNovaConta(el.dataset.arg); },
+  'mascarar-valor-nova-conta': function(el){ mascararValorNovaConta(el); },
+  'sugerir-nova-conta': function(el){ sugerirNovaConta(el.value); },
+  'marcar-manual-nova-conta': function(el){ marcarManualNovaConta(el.dataset.arg); },
+  'salvar-nova-conta': function(){ salvarNovaConta(); },
+  'abrir-nova-conta': function(el){ abrirNovaConta(el.dataset.arg || undefined); },
+  'voltar-hoje': function(){ voltarHoje(); },
+  'abrir-seletor-mes': function(){ abrirSeletorMes(); },
+  'mudar-mes': function(el){ mudarMes(Number(el.dataset.arg)); },
+  'ir-para-mes': function(el){ irParaMes(Number(el.dataset.arg), Number(el.dataset.arg2)); },
+  'mudar-ano-seletor': function(el){ mudarAnoSeletor(Number(el.dataset.arg)); },
+  'parar-propagacao': function(el, e){ e.stopPropagation(); },
+  'editar-da-home': function(el){ editarDaHome(el.dataset.arg, Number(el.dataset.arg2)); },
+  'toggle-pago': function(el, e){ e.stopPropagation(); togglePago(el.dataset.arg); },
+  'filtro-status-home': function(el){ setFiltroStatusHome(el.dataset.arg); },
+  'toggle-fatura-recolhida': function(){ toggleFaturaRecolhida(); },
+  'abrir-edit-saldo': function(){ abrirEditSaldo(); },
+  'remover-saldo': function(){ removerSaldo(); },
+  'excluir-mes-historico': function(el){ excluirMesHistorico(el.dataset.arg); },
+  'toggle-mes-visao': function(el){ toggleMesVisao(el.dataset.arg); },
+  'exportar-resumo': function(){ exportarResumo(); },
+  'filtro-contas': function(el){ setFiltroContas(el.dataset.arg); },
+  'switch-sub-tab': function(el){ switchSubTab(el.dataset.arg); },
+  'pesquisa-contas': function(el, e){
+    executarPesquisaContas(e.type === 'input' ? el.value : (el.dataset.arg || ''));
+  },
+  'abrir-edit-fixo': function(el){ openEditFixo(Number(el.dataset.arg)); },
+  'abrir-edit-par': function(el){ openEditPar(Number(el.dataset.arg)); },
+  'abrir-edit-pont': function(el){ openEditPont(Number(el.dataset.arg)); },
+  'sync-enviar-codigo': function(){ syncEnviarCodigo(); },
+  'sync-entrar': function(){ syncEntrar(); },
+  'sync-sair': function(){ syncSair(); },
+  'sincronizar-agora': function(){ sincronizarAgora(); },
+  'selecionar-texto': function(el){ el.select(); el.setSelectionRange(0, 99999); },
+  'compartilhar-resumo': function(){ compartilharResumo(); },
+  'copiar-resumo': function(){ copiarResumo(); },
+  'revisar-contas-virada': function(){ closeModal('modal-virada'); switchSection('contas'); },
+  'confirmar-valor-mes': function(){ confirmarValorMes(); }
+};
+function despacharAcao(e){
+  var el = (e.target && e.target.closest) ? e.target.closest('[data-acao]') : null;
+  while(el){
+    var evento = el.dataset.evento || 'click';
+    var casa = (evento === e.type)
+      || (evento === 'keydown-enter' && e.type === 'keydown' && e.key === 'Enter');
+    if(casa){
+      var fn = ACOES[el.dataset.acao];
+      if(fn) fn(el, e);
+      return;
+    }
+    el = (el.parentElement && el.parentElement.closest)
+      ? el.parentElement.closest('[data-acao]') : null;
+  }
+}
+if(typeof document !== 'undefined' && document.addEventListener){
+  ['click', 'input', 'change', 'keydown'].forEach(function(tipo){
+    document.addEventListener(tipo, despacharAcao);
+  });
+}
+
+inicializarSync();
 </script>
 <!-- MODAL EXPORTAR RESUMO -->
 <div class="modal-overlay" id="modal-export">
@@ -2908,13 +3447,13 @@ async function importarBackup(file) {
     <div class="modal-title"><svg class="ic" aria-hidden="true" focusable="false"><use href="#ic-receipt_long"></use></svg> Resumo do Mês</div>
     <textarea id="modal-export-content" readonly
       style="width:100%;height:200px;font-family:monospace;font-size:12px;padding:12px;border:1px solid var(--border);border-radius:10px;background:var(--bg);color:var(--text);resize:none;line-height:1.6;"
-      onclick="this.select(); this.setSelectionRange(0,99999);"></textarea>
+      data-acao="selecionar-texto"></textarea>
     <div class="modal-actions" style="justify-content:space-between;margin-top:14px;">
-      <button type="button" class="btn btn-ghost" onclick="closeModal('modal-export')">Fechar</button>
-        <button type="button" class="btn btn-ghost" onclick="compartilharResumo()">
+      <button type="button" class="btn btn-ghost" data-acao="fechar-modal" data-arg="modal-export">Fechar</button>
+        <button type="button" class="btn btn-ghost" data-acao="compartilhar-resumo">
           <svg class="ic" style="font-size:16px;" aria-hidden="true" focusable="false"><use href="#ic-ios_share"></use></svg> Compartilhar
         </button>
-        <button type="button" class="btn btn-primary" onclick="copiarResumo()">
+        <button type="button" class="btn btn-primary" data-acao="copiar-resumo">
           <svg class="ic" style="font-size:16px;" aria-hidden="true" focusable="false"><use href="#ic-content_copy"></use></svg> Copiar
         </button>
     </div>
@@ -2929,8 +3468,8 @@ async function importarBackup(file) {
     <p style="font-size:13px;color:var(--muted);margin-bottom:6px;" id="modal-virada-sub"></p>
     <p style="font-size:13px;color:var(--muted);">Revise as contas que mudaram de valor antes de começar.</p>
     <div class="modal-actions" style="justify-content:center;margin-top:20px;">
-      <button type="button" class="btn btn-ghost" onclick="closeModal('modal-virada')">Fechar</button>
-      <button type="button" class="btn btn-primary" onclick="closeModal('modal-virada');switchSection('contas')">Revisar Contas</button>
+      <button type="button" class="btn btn-ghost" data-acao="fechar-modal" data-arg="modal-virada">Fechar</button>
+      <button type="button" class="btn btn-primary" data-acao="revisar-contas-virada">Revisar Contas</button>
     </div>
   </div>
 </div>
@@ -2941,7 +3480,7 @@ async function importarBackup(file) {
     <div class="modal-title"><svg class="ic" aria-hidden="true" focusable="false"><use href="#ic-trending_up"></use></svg> Histórico de Valores</div>
     <div id="modal-hist-content"></div>
     <div class="modal-actions" style="justify-content:flex-end;margin-top:16px;">
-      <button type="button" class="btn btn-primary" onclick="closeModal('modal-hist')">Fechar</button>
+      <button type="button" class="btn btn-primary" data-acao="fechar-modal" data-arg="modal-hist">Fechar</button>
     </div>
   </div>
 </div>
@@ -2953,10 +3492,10 @@ async function importarBackup(file) {
     <p style="font-size:13px;color:var(--muted);margin-bottom:14px;" id="modal-valor-sub"></p>
     <input type="text" id="modal-valor-input" placeholder="0,00" inputmode="decimal"
       style="width:100%;font-size:22px;font-weight:600;text-align:center;padding:14px;border:1px solid var(--border);border-radius:var(--ri);background:var(--bg);color:var(--text);font-family:inherit;"
-      onkeydown="if(event.key==='Enter') confirmarValorMes()"/>
+      data-acao="confirmar-valor-mes" data-evento="keydown-enter"/>
     <div class="modal-actions">
-      <button type="button" class="btn btn-ghost" onclick="closeModal('modal-valor')">Cancelar</button>
-      <button type="button" class="btn btn-primary" onclick="confirmarValorMes()">Confirmar</button>
+      <button type="button" class="btn btn-ghost" data-acao="fechar-modal" data-arg="modal-valor">Cancelar</button>
+      <button type="button" class="btn btn-primary" data-acao="confirmar-valor-mes">Confirmar</button>
     </div>
   </div>
 </div>
