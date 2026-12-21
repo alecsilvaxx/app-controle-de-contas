@@ -347,6 +347,21 @@ body.dark .badge-pont{color:#DA8FFF;}
 .config-close{background:var(--primary);color:var(--on-primary);border:none;border-radius:14px;padding:15px 20px;font-size:17px;font-weight:600;cursor:pointer;width:100%;margin-top:20px;}
 
 
+/* ══ BOAS-VINDAS (login opcional, sem trava) ══ */
+.boas-vindas{display:none;position:fixed;inset:0;background:var(--bg);z-index:900;overflow-y:auto;padding:24px 20px calc(24px + env(safe-area-inset-bottom));}
+.boas-vindas.open{display:flex;animation:fadeIn .3s ease;}
+.bv-card{width:100%;max-width:400px;margin:auto;display:flex;flex-direction:column;align-items:stretch;text-align:center;}
+.bv-logo{width:88px;height:88px;border-radius:24px;margin:0 auto 20px;box-shadow:0 12px 32px rgba(0,0,0,.22);background:#000;}
+.bv-titulo{font-size:30px;font-weight:800;letter-spacing:-.03em;color:var(--text);}
+.bv-sub{font-size:15px;color:var(--muted);margin:8px 6px 26px;line-height:1.5;}
+.bv-card input{width:100%;font-size:16px;text-align:left;padding:15px 16px;border-radius:14px;margin-bottom:12px;}
+.bv-erro{display:none;background:var(--danger-bg);color:var(--danger);border-radius:12px;padding:12px 14px;font-size:14px;font-weight:600;margin-bottom:12px;text-align:left;}
+.bv-erro.show{display:block;}
+.bv-btn{width:100%;padding:15px 20px;font-size:16px;border-radius:14px;margin-bottom:10px;}
+.bv-btn[disabled]{opacity:.55;cursor:default;}
+.bv-continuar{background:none;border:none;color:var(--muted);font-size:14px;font-weight:500;cursor:pointer;padding:12px;font-family:inherit;}
+.bv-continuar:active{opacity:.6;}
+
 /* ══ TOAST ══ */
 #toast{position:fixed;bottom:118px;left:50%;transform:translateX(-50%) translateY(20px) scale(.96);background:var(--chrome);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);color:var(--text);padding:8px 10px 8px 20px;border-radius:30px;font-size:14px;font-weight:600;box-shadow:0 8px 32px rgba(0,0,0,.18);border:.5px solid var(--border);opacity:0;transition:opacity .3s,transform .5s var(--spring);z-index:9999;pointer-events:none;display:flex;align-items:center;gap:8px;max-width:calc(100vw - 32px);}
 #toast.com-acao.show{pointer-events:auto;}
@@ -774,6 +789,8 @@ input,select{min-height:48px;}
     <button type="button" class="btn btn-primary nc-salvar" data-acao="salvar-nova-conta">Salvar conta</button>
   </div>
 </div>
+
+<div class="boas-vindas" id="boas-vindas" role="dialog" aria-modal="true" aria-label="Boas-vindas"></div>
 
 <div id="toast" role="status" aria-live="polite">Sucesso!</div>
 
@@ -2740,6 +2757,8 @@ var _syncOcupado = false;
 var _syncEmailDigitado = '';
 var _syncConflitoRemoto = null;
 var _syncOnlineOuvindo = false;
+var _bvErro = '';
+var _syncAcaoOcupada = ''; // '' | entrar | criar
 
 function syncConfigurado(){
   return !!(SUPABASE_URL && SUPABASE_ANON_KEY);
@@ -2887,18 +2906,27 @@ function syncDeslogarLocal(){
 
 // Login com e-mail+senha (o plano grátis do Supabase não deixa editar o
 // template do e-mail sem SMTP, então código por e-mail não é viável).
-function syncLerCredenciais(){
-  var inpEmail = document.getElementById('sync-email');
-  var inpSenha = document.getElementById('sync-senha');
+function syncMostrarErroAuth(origem, msg){
+  if(origem === 'boas-vindas'){
+    _bvErro = msg;
+    renderBoasVindas();
+  } else {
+    toast(msg, true);
+  }
+}
+function syncLerCredenciais(origem){
+  var bv = origem === 'boas-vindas';
+  var inpEmail = document.getElementById(bv ? 'bv-email' : 'sync-email');
+  var inpSenha = document.getElementById(bv ? 'bv-senha' : 'sync-senha');
   var email = inpEmail ? String(inpEmail.value || '').trim() : _syncEmailDigitado;
   var senha = inpSenha ? String(inpSenha.value || '') : '';
   _syncEmailDigitado = email;
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
-    toast('Informe um e-mail válido.', true);
+    syncMostrarErroAuth(origem, 'Informe um e-mail válido.');
     return null;
   }
   if(senha.length < 6){
-    toast('A senha precisa ter pelo menos 6 caracteres.', true);
+    syncMostrarErroAuth(origem, 'A senha precisa ter pelo menos 6 caracteres.');
     return null;
   }
   return { email: email, senha: senha };
@@ -2924,21 +2952,24 @@ function syncTraduzirErroAuth(r, padrao){
     return 'Informe um e-mail válido.';
   return padrao;
 }
-function syncAposLogin(){
+function syncAposLogin(origem){
   if(_syncMeta.userId && _syncMeta.userId !== _syncSessao.user.id){
     // Outra conta neste aparelho: a versão conhecida não vale para ela.
     _syncMeta = { version: 0, dirty: _syncMeta.dirty, lastSync: null, userId: _syncSessao.user.id };
     syncSalvarMeta();
   }
   toast('Conta conectada!');
-  _syncOcupado = false; renderSyncSection();
+  _syncOcupado = false; _syncAcaoOcupada = ''; _bvErro = '';
+  renderBoasVindas(); renderSyncSection();
   sincronizarAgora();
 }
-async function syncEntrarSenha(){
+async function syncEntrarSenha(origem){
   if(!syncConfigurado() || _syncOcupado) return;
-  var cred = syncLerCredenciais();
+  var cred = syncLerCredenciais(origem);
   if(!cred) return;
-  _syncOcupado = true; renderSyncSection();
+  _bvErro = '';
+  _syncOcupado = true; _syncAcaoOcupada = 'entrar';
+  renderSyncSection(); renderBoasVindas();
   try {
     var r = await supabaseFetch('/auth/v1/token?grant_type=password', {
       method: 'POST', body: { email: cred.email, password: cred.senha }
@@ -2946,18 +2977,21 @@ async function syncEntrarSenha(){
     if(!r.ok || !syncGuardarTokens(r.dados, cred.email))
       throw new Error(syncTraduzirErroAuth(r, 'Não consegui entrar. Confira e-mail e senha.'));
   } catch(e) {
-    toast(e && e.message === 'offline'
-      ? 'Sem conexão com o servidor. Verifique sua internet e tente de novo.' : (e.message || 'Não consegui entrar.'), true);
-    _syncOcupado = false; renderSyncSection();
+    _syncOcupado = false; _syncAcaoOcupada = '';
+    syncMostrarErroAuth(origem, e && e.message === 'offline'
+      ? 'Sem conexão com o servidor. Verifique sua internet e tente de novo.' : (e.message || 'Não consegui entrar.'));
+    renderSyncSection(); renderBoasVindas();
     return;
   }
-  syncAposLogin();
+  syncAposLogin(origem);
 }
-async function syncCriarConta(){
+async function syncCriarConta(origem){
   if(!syncConfigurado() || _syncOcupado) return;
-  var cred = syncLerCredenciais();
+  var cred = syncLerCredenciais(origem);
   if(!cred) return;
-  _syncOcupado = true; renderSyncSection();
+  _bvErro = '';
+  _syncOcupado = true; _syncAcaoOcupada = 'criar';
+  renderSyncSection(); renderBoasVindas();
   try {
     var r = await supabaseFetch('/auth/v1/signup', {
       method: 'POST', body: { email: cred.email, password: cred.senha }
@@ -2969,19 +3003,23 @@ async function syncCriarConta(){
     if(usuario && Array.isArray(usuario.identities) && usuario.identities.length === 0)
       throw new Error('Essa conta já existe. Toque em Entrar.');
     if(syncGuardarTokens(r.dados, cred.email)){
-      syncAposLogin();
+      syncAposLogin(origem);
       return;
     }
     // Sem sessão: confirmação por e-mail ainda ligada no servidor.
-    toast('Conta criada, mas ainda falta confirmar o e-mail. Depois toque em Entrar.', true);
+    _syncOcupado = false; _syncAcaoOcupada = '';
+    syncMostrarErroAuth(origem, 'Conta criada, mas ainda falta confirmar o e-mail. Depois toque em Entrar.');
   } catch(e) {
-    toast(e && e.message === 'offline'
-      ? 'Sem conexão com o servidor. Verifique sua internet e tente de novo.' : (e.message || 'Não consegui criar a conta.'), true);
+    _syncOcupado = false; _syncAcaoOcupada = '';
+    syncMostrarErroAuth(origem, e && e.message === 'offline'
+      ? 'Sem conexão com o servidor. Verifique sua internet e tente de novo.' : (e.message || 'Não consegui criar a conta.'));
   }
-  _syncOcupado = false; renderSyncSection();
+  renderSyncSection(); renderBoasVindas();
 }
 function syncSair(){
-  // Sair nunca apaga os dados locais.
+  // Sair nunca apaga os dados locais. Limpa a dispensa para as
+  // boas-vindas voltarem na próxima abertura (sem reabrir agora).
+  storageRemove('cm_boas_vindas_dispensada');
   if(_syncTimer){ clearTimeout(_syncTimer); _syncTimer = null; }
   _syncStatus = '';
   syncDeslogarLocal();
@@ -3179,10 +3217,50 @@ function renderSyncSection(){
   html += '</div>';
   el.innerHTML = html;
 }
+function deveMostrarBoasVindas(){
+  return syncConfigurado() && !syncLogado()
+    && load('cm_boas_vindas_dispensada', false) !== true;
+}
+function dispensarBoasVindas(){
+  storageSet('cm_boas_vindas_dispensada', 'true');
+  _bvErro = '';
+  renderBoasVindas();
+}
+function renderBoasVindas(){
+  var el = document.getElementById('boas-vindas');
+  if(!el) return;
+  if(!deveMostrarBoasVindas()){
+    el.classList.remove('open');
+    el.innerHTML = '';
+    return;
+  }
+  // Preserva o que já foi digitado entre re-renders (erro/carregando).
+  var inpE = document.getElementById('bv-email');
+  var inpS = document.getElementById('bv-senha');
+  var email = inpE && inpE.value ? inpE.value : _syncEmailDigitado;
+  var senha = inpS ? (inpS.value || '') : '';
+  var linkIcone = document.querySelector ? document.querySelector('link[rel="icon"]') : null;
+  var logo = linkIcone ? (linkIcone.href || linkIcone.getAttribute && linkIcone.getAttribute('href') || '') : '';
+  el.innerHTML = '<div class="bv-card">'
+    + (logo ? '<img class="bv-logo" id="bv-logo" alt="" src="' + esc(logo) + '"/>' : '')
+    + '<div class="bv-titulo">Contas do Mês</div>'
+    + '<div class="bv-sub">Suas contas do mês organizadas em um só lugar: fatura, vencimentos e o que falta pagar. Criado por Alec.</div>'
+    + '<div class="bv-erro' + (_bvErro ? ' show' : '') + '" id="bv-erro" role="alert">' + esc(_bvErro) + '</div>'
+    + '<input id="bv-email" type="email" inputmode="email" autocomplete="email" placeholder="Seu e-mail" value="' + esc(email) + '"/>'
+    + '<input id="bv-senha" type="password" autocomplete="current-password" placeholder="Sua senha" value="' + esc(senha) + '" data-acao="bv-entrar" data-evento="keydown-enter"/>'
+    + '<button type="button" class="btn btn-primary bv-btn" data-acao="bv-entrar" ' + (_syncOcupado ? 'disabled' : '') + '>'
+    + (_syncOcupado && _syncAcaoOcupada === 'entrar' ? 'Entrando…' : 'Entrar') + '</button>'
+    + '<button type="button" class="btn btn-ghost bv-btn" data-acao="bv-criar-conta" ' + (_syncOcupado ? 'disabled' : '') + '>'
+    + (_syncOcupado && _syncAcaoOcupada === 'criar' ? 'Criando conta…' : 'Criar conta') + '</button>'
+    + '<button type="button" class="bv-continuar" data-acao="bv-continuar">Continuar sem conta</button>'
+    + '</div>';
+  el.classList.add('open');
+}
 function inicializarSync(){
   syncCarregarEstado();
   _syncPronto = true;
   renderSyncSection();
+  renderBoasVindas();
   if(!syncConfigurado()) return;
   if(!_syncOnlineOuvindo && typeof window !== 'undefined' && window.addEventListener){
     _syncOnlineOuvindo = true;
@@ -3449,6 +3527,9 @@ var ACOES = {
   'sync-criar-conta': function(){ syncCriarConta(); },
   'sync-entrar': function(){ syncEntrarSenha(); },
   'sync-sair': function(){ syncSair(); },
+  'bv-entrar': function(){ syncEntrarSenha('boas-vindas'); },
+  'bv-criar-conta': function(){ syncCriarConta('boas-vindas'); },
+  'bv-continuar': function(){ dispensarBoasVindas(); },
   'sincronizar-agora': function(){ sincronizarAgora(); },
   'selecionar-texto': function(el){ el.select(); el.setSelectionRange(0, 99999); },
   'compartilhar-resumo': function(){ compartilharResumo(); },
