@@ -3227,7 +3227,6 @@ async function syncSair(){
   _syncSaindo = false; _syncAcaoOcupada = '';
   if(resultado === 'ok' && syncLogado() && !_syncMeta.dirty){
     syncApagarDadosAparelho();
-    toast('Você saiu. Seus dados estão salvos na sua conta.');
     return;
   }
   if(resultado === 'conflito'){
