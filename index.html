@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
 <meta name="apple-mobile-web-app-title" content="Contas"/>
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"/>
 <title>Contas do Mês</title>
 
 
@@ -1152,6 +1152,13 @@ document.addEventListener('touchmove', function(e) {
 });
 document.addEventListener('touchend', cancelarLongPress);
 document.addEventListener('touchcancel', cancelarLongPress);
+// Trava de zoom (pinça e gesto do iOS)
+['gesturestart','gesturechange','gestureend'].forEach(function(ev){
+  document.addEventListener(ev, function(e){ e.preventDefault(); }, {passive:false});
+});
+document.addEventListener('touchmove', function(e){
+  if(e.touches && e.touches.length > 1) e.preventDefault();
+}, {passive:false});
 
 var activeTab='mes';
 var activeSubTab='fixos';
