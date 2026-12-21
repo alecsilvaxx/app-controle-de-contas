@@ -341,7 +341,6 @@ body.dark .badge-pont{color:#DA8FFF;}
 .config-panel::before{content:"";display:block;width:36px;height:5px;border-radius:3px;background:var(--fill);margin:0 auto 14px;}
 .config-section-title{font-size:13px;font-weight:500;color:var(--muted);text-transform:uppercase;letter-spacing:.02em;margin-bottom:8px;margin-top:20px;padding-left:4px;}
 .config-appearance-row{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:var(--surface);border-radius:12px;font-size:16px;margin-bottom:8px;}
-.config-appearance-row input{background:transparent;text-align:right !important;padding:4px 0;box-shadow:none !important;color:var(--muted);}
 .config-item{display:flex;align-items:center;gap:10px;padding:12px 16px;background:var(--surface);border-radius:12px;margin-bottom:8px;}
 .config-item-name{flex:1;font-size:16px;}
 .config-close{background:var(--primary);color:var(--on-primary);border:none;border-radius:14px;padding:15px 20px;font-size:17px;font-weight:600;cursor:pointer;width:100%;margin-top:20px;}
@@ -354,13 +353,26 @@ body.dark .badge-pont{color:#DA8FFF;}
 .bv-logo{width:88px;height:88px;border-radius:24px;margin:0 auto 20px;box-shadow:0 12px 32px rgba(0,0,0,.22);background:#000;}
 .bv-titulo{font-size:30px;font-weight:800;letter-spacing:-.03em;color:var(--text);}
 .bv-sub{font-size:15px;color:var(--muted);margin:8px 6px 26px;line-height:1.5;}
-.bv-card input{width:100%;font-size:16px;text-align:left;padding:15px 16px;border-radius:14px;margin-bottom:12px;}
+.bv-card input,.campo-login{width:100%;font-size:16px;text-align:left;padding:15px 16px;border-radius:14px;margin-bottom:12px;box-sizing:border-box;}
+.config-login{padding-top:6px;}
+.config-login-titulo{font-size:22px;font-weight:800;letter-spacing:-.02em;margin-bottom:4px;}
+.config-login-sub{font-size:14px;color:var(--muted);line-height:1.45;margin-bottom:18px;}
+.config-conta{padding:16px;}
+.config-conta-email{font-size:16px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.config-conta-status{font-size:13px;color:var(--muted);margin-top:2px;}
+.config-conta-acoes{display:flex;gap:8px;margin-top:14px;}
+.config-conta-acoes .btn{flex:1;padding:12px 10px;border-radius:12px;font-size:15px;}
+.btn-sair{color:var(--danger);}
 .bv-erro{display:none;background:var(--danger-bg);color:var(--danger);border-radius:12px;padding:12px 14px;font-size:14px;font-weight:600;margin-bottom:12px;text-align:left;}
 .bv-erro.show{display:block;}
 .bv-btn{width:100%;padding:15px 20px;font-size:16px;border-radius:14px;margin-bottom:10px;}
 .bv-btn[disabled]{opacity:.55;cursor:default;}
 .bv-continuar{background:none;border:none;color:var(--muted);font-size:14px;font-weight:500;cursor:pointer;padding:12px;font-family:inherit;}
 .bv-continuar:active{opacity:.6;}
+.auth-trocar{background:none;border:none;color:var(--muted);font-size:14px;font-weight:500;cursor:pointer;padding:10px 12px;font-family:inherit;width:100%;text-align:center;}
+.auth-trocar:active{opacity:.6;}
+.auth-trocar[disabled]{opacity:.55;cursor:default;}
+.auth-dica{font-size:13px;color:var(--muted);text-align:left;margin:-4px 4px 12px;}
 
 /* ══ TOAST ══ */
 #toast{position:fixed;bottom:118px;left:50%;transform:translateX(-50%) translateY(20px) scale(.96);background:var(--chrome);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);color:var(--text);padding:8px 10px 8px 20px;border-radius:30px;font-size:14px;font-weight:600;box-shadow:0 8px 32px rgba(0,0,0,.18);border:.5px solid var(--border);opacity:0;transition:opacity .3s,transform .5s var(--spring);z-index:9999;pointer-events:none;display:flex;align-items:center;gap:8px;max-width:calc(100vw - 32px);}
@@ -509,7 +521,6 @@ input,select{min-height:48px;}
 .btn-prioridade.ativa{color:#B25000;background:rgba(255,149,0,.16);}
 .hist-mes-btn{width:100%;background:none;border:none;font-family:inherit;display:flex;align-items:center;gap:8px;min-height:52px;cursor:pointer;color:var(--text);font-size:15px;font-weight:600;text-align:left;padding:0;}
 .hist-mes-btn .total{margin-left:auto;color:var(--muted);font-weight:600;font-variant-numeric:tabular-nums;}
-.sobre-texto{font-size:14px;color:var(--muted);line-height:1.5;padding:14px 16px;}
 </style>
 </head>
 <body>
@@ -598,6 +609,8 @@ input,select{min-height:48px;}
       <button type="button" data-acao="fechar-config" style="background:none;border:none;cursor:pointer;color:var(--muted);"><svg class="ic" aria-hidden="true" focusable="false"><use href="#ic-close"></use></svg></button>
     </div>
     
+    <div id="sync-section" style="display:none;"></div>
+    <div id="config-logado">
     <div class="config-section-title">Aparência</div>
     <div class="config-group">
       <div class="config-appearance-row">
@@ -607,12 +620,10 @@ input,select{min-height:48px;}
     </div>
 
 
-    <div id="sync-section" style="display:none;"></div>
-
     <div class="config-section-title">Backup</div>
     <div class="config-group">
       <div class="config-appearance-row">
-        <span class="config-row-label"><span class="config-row-icon"><svg class="ic" aria-hidden="true" focusable="false"><use href="#ic-cloud_upload"></use></svg></span>Exportar backup (JSON)</span>
+        <span class="config-row-label"><span class="config-row-icon"><svg class="ic" aria-hidden="true" focusable="false"><use href="#ic-cloud_upload"></use></svg></span>Exportar backup</span>
         <button type="button" class="btn btn-ghost btn-sm" data-acao="exportar-backup" style="border-radius:20px; padding:4px 10px;">Exportar</button>
       </div>
       <div class="config-appearance-row">
@@ -622,9 +633,6 @@ input,select{min-height:48px;}
       <div class="config-backup-status" id="backup-status"></div>
     </div>
 
-    <div class="config-section-title">Sobre</div>
-    <div class="config-group">
-      <p class="sobre-texto" id="sobre-texto">Contas do Mês — seus dados ficam só neste aparelho, sem conta e sem nuvem. Faça backup de vez em quando para não perder o histórico ao trocar de celular.</p>
     </div>
 
     <button type="button" class="config-close" data-acao="fechar-config">Concluído</button>
@@ -2849,6 +2857,9 @@ var _syncEmailDigitado = '';
 var _syncConflitoRemoto = null;
 var _syncOnlineOuvindo = false;
 var _bvErro = '';
+var _configErro = '';
+var _bvModoAuth = 'entrar'; // 'entrar' | 'criar'
+var _configModoAuth = 'entrar'; // 'entrar' | 'criar'
 var _syncAcaoOcupada = ''; // '' | entrar | criar | sair
 var _syncSaindo = false; // guarda do logout seguro (toque duplo)
 
@@ -2998,13 +3009,68 @@ function syncDeslogarLocal(){
 
 // Login com e-mail+senha (o plano grátis do Supabase não deixa editar o
 // template do e-mail sem SMTP, então código por e-mail não é viável).
+function authModo(origem){
+  return origem === 'boas-vindas' ? _bvModoAuth : _configModoAuth;
+}
+function authCapturarEmail(origem){
+  var inp = document.getElementById(origem === 'boas-vindas' ? 'bv-email' : 'sync-email');
+  if(inp && inp.value) _syncEmailDigitado = String(inp.value).trim();
+}
+function alternarModoAuth(origem, modo){
+  if(_syncOcupado) return;
+  authCapturarEmail(origem);
+  if(origem === 'boas-vindas'){ _bvModoAuth = modo; _bvErro = ''; renderBoasVindas(); }
+  else { _configModoAuth = modo; _configErro = ''; renderSyncSection(); }
+}
 function syncMostrarErroAuth(origem, msg){
   if(origem === 'boas-vindas'){
     _bvErro = msg;
     renderBoasVindas();
   } else {
-    toast(msg, true);
+    _configErro = msg;
+    renderSyncSection();
   }
+}
+// Conta já existente (ou criada aguardando confirmação): volta para a
+// tela de Entrar já com o aviso, em vez de deixar a pessoa no cadastro.
+function syncVoltarParaEntrar(origem, msg){
+  if(origem === 'boas-vindas') _bvModoAuth = 'entrar';
+  else _configModoAuth = 'entrar';
+  syncMostrarErroAuth(origem, msg);
+}
+// Formulário de auth nos dois modos (Entrar / Criar conta), reusado nas
+// boas-vindas e na engrenagem. Ações literais por modo p/ delegação.
+function authFormularioHtml(origem, email, senha){
+  var bv = origem === 'boas-vindas';
+  var criando = authModo(origem) === 'criar';
+  var erro = bv ? _bvErro : _configErro;
+  var dis = _syncOcupado ? 'disabled' : '';
+  var rotulo = _syncOcupado && _syncAcaoOcupada === (criando ? 'criar' : 'entrar')
+    ? (criando ? 'Criando conta…' : 'Entrando…')
+    : (criando ? 'Criar conta' : 'Entrar');
+  var topo = '<div class="bv-erro' + (erro ? ' show' : '') + '" id="' + (bv ? 'bv-erro' : 'sync-erro') + '" role="alert">' + esc(erro) + '</div>'
+    + (bv
+      ? '<input id="bv-email" type="email" inputmode="email" autocomplete="email" placeholder="Seu e-mail" value="' + esc(email) + '"/>'
+      : '<input id="sync-email" class="campo-login" type="email" inputmode="email" autocomplete="email" placeholder="Seu e-mail" value="' + esc(email) + '"/>');
+  var dica = criando ? '<div class="auth-dica">Mínimo de 6 caracteres.</div>' : '';
+  if(bv && criando) return topo
+    + '<input id="bv-senha" type="password" autocomplete="new-password" placeholder="Crie uma senha" value="' + esc(senha) + '" data-acao="bv-criar-conta" data-evento="keydown-enter"/>'
+    + dica
+    + '<button type="button" class="btn btn-primary bv-btn" data-acao="bv-criar-conta" ' + dis + '>' + rotulo + '</button>'
+    + '<button type="button" class="auth-trocar" data-acao="bv-modo-entrar" ' + dis + '>Já tem conta? Entrar</button>';
+  if(bv) return topo
+    + '<input id="bv-senha" type="password" autocomplete="current-password" placeholder="Sua senha" value="' + esc(senha) + '" data-acao="bv-entrar" data-evento="keydown-enter"/>'
+    + '<button type="button" class="btn btn-primary bv-btn" data-acao="bv-entrar" ' + dis + '>' + rotulo + '</button>'
+    + '<button type="button" class="auth-trocar" data-acao="bv-modo-criar" ' + dis + '>Ainda não tem conta? Criar conta</button>';
+  if(criando) return topo
+    + '<input id="sync-senha" class="campo-login" type="password" autocomplete="new-password" placeholder="Crie uma senha" value="' + esc(senha) + '" data-acao="sync-criar-conta" data-evento="keydown-enter"/>'
+    + dica
+    + '<button type="button" class="btn btn-primary bv-btn" data-acao="sync-criar-conta" ' + dis + '>' + rotulo + '</button>'
+    + '<button type="button" class="auth-trocar" data-acao="sync-modo-entrar" ' + dis + '>Já tem conta? Entrar</button>';
+  return topo
+    + '<input id="sync-senha" class="campo-login" type="password" autocomplete="current-password" placeholder="Sua senha" value="' + esc(senha) + '" data-acao="sync-entrar" data-evento="keydown-enter"/>'
+    + '<button type="button" class="btn btn-primary bv-btn" data-acao="sync-entrar" ' + dis + '>' + rotulo + '</button>'
+    + '<button type="button" class="auth-trocar" data-acao="sync-modo-criar" ' + dis + '>Ainda não tem conta? Criar conta</button>';
 }
 function syncLerCredenciais(origem){
   var bv = origem === 'boas-vindas';
@@ -3051,7 +3117,10 @@ function syncAposLogin(origem){
     syncSalvarMeta();
   }
   toast('Conta conectada!');
-  _syncOcupado = false; _syncAcaoOcupada = ''; _bvErro = '';
+  _syncOcupado = false; _syncAcaoOcupada = ''; _bvErro = ''; _configErro = '';
+  _bvModoAuth = 'entrar'; _configModoAuth = 'entrar';
+  var _s1 = document.getElementById('bv-senha'); if(_s1) _s1.value = '';
+  var _s2 = document.getElementById('sync-senha'); if(_s2) _s2.value = '';
   renderBoasVindas(); renderSyncSection();
   sincronizarAgora();
 }
@@ -3059,7 +3128,7 @@ async function syncEntrarSenha(origem){
   if(!syncConfigurado() || _syncOcupado) return;
   var cred = syncLerCredenciais(origem);
   if(!cred) return;
-  _bvErro = '';
+  _bvErro = ''; _configErro = '';
   _syncOcupado = true; _syncAcaoOcupada = 'entrar';
   renderSyncSection(); renderBoasVindas();
   try {
@@ -3081,7 +3150,7 @@ async function syncCriarConta(origem){
   if(!syncConfigurado() || _syncOcupado) return;
   var cred = syncLerCredenciais(origem);
   if(!cred) return;
-  _bvErro = '';
+  _bvErro = ''; _configErro = '';
   _syncOcupado = true; _syncAcaoOcupada = 'criar';
   renderSyncSection(); renderBoasVindas();
   try {
@@ -3100,11 +3169,13 @@ async function syncCriarConta(origem){
     }
     // Sem sessão: confirmação por e-mail ainda ligada no servidor.
     _syncOcupado = false; _syncAcaoOcupada = '';
-    syncMostrarErroAuth(origem, 'Conta criada, mas ainda falta confirmar o e-mail. Depois toque em Entrar.');
+    syncVoltarParaEntrar(origem, 'Conta criada, mas ainda falta confirmar o e-mail. Depois entre por aqui.');
   } catch(e) {
     _syncOcupado = false; _syncAcaoOcupada = '';
-    syncMostrarErroAuth(origem, e && e.message === 'offline'
-      ? 'Sem conexão com o servidor. Verifique sua internet e tente de novo.' : (e.message || 'Não consegui criar a conta.'));
+    var msgCriar = e && e.message === 'offline'
+      ? 'Sem conexão com o servidor. Verifique sua internet e tente de novo.' : (e.message || 'Não consegui criar a conta.');
+    if(msgCriar.indexOf('Essa conta já existe') === 0) syncVoltarParaEntrar(origem, msgCriar);
+    else syncMostrarErroAuth(origem, msgCriar);
   }
   renderSyncSection(); renderBoasVindas();
 }
@@ -3122,7 +3193,11 @@ function syncApagarDadosAparelho(){
   _syncSessao = null;
   _syncMeta = { version: 0, dirty: false, lastSync: null, userId: null };
   _syncStatus = ''; _syncErro = ''; _syncConflitoRemoto = null;
-  _syncEmailDigitado = ''; _bvErro = '';
+  _syncEmailDigitado = ''; _bvErro = ''; _configErro = '';
+  _bvModoAuth = 'entrar'; _configModoAuth = 'entrar';
+  ['bv-email','bv-senha','sync-email','sync-senha'].forEach(function(id){
+    var inp = document.getElementById(id); if(inp) inp.value = '';
+  });
   // Estado em memória volta a app vazio (lê as chaves já apagadas).
   recarregarDadosLocais();
   // cm_dark apagado: tema volta a seguir o sistema.
@@ -3357,43 +3432,40 @@ function syncTextoStatus(){
 function renderSyncSection(){
   var el = document.getElementById('sync-section');
   if(!el) return;
-  var sobre = document.getElementById('sobre-texto');
+  var resto = document.getElementById('config-logado');
   if(!syncConfigurado()){
     el.style.display = 'none';
     el.innerHTML = '';
+    if(resto) resto.style.display = '';
     return;
   }
   el.style.display = '';
-  if(sobre) sobre.textContent = 'Contas do Mês — com a conta conectada, seus dados sincronizam na nuvem e você acessa de qualquer aparelho. Sem conta, ficam só neste aparelho.';
-  var html = '<div class="config-section-title">Conta e sincronização</div><div class="config-group">';
+  // Deslogado: engrenagem é só login. Logado: aparece o restante.
+  if(resto) resto.style.display = syncLogado() ? '' : 'none';
+  var html = '';
   if(!syncLogado()){
-    html += '<div class="config-appearance-row">'
-      + '<span class="config-row-label"><span class="config-row-icon">' + icone('lock') + '</span>'
-      + '<input id="sync-email" type="email" inputmode="email" autocomplete="email" placeholder="Seu e-mail" value="' + esc(_syncEmailDigitado) + '" style="font-size:16px;text-align:left !important;color:var(--text);width:100%;"/></span>'
-      + '</div>'
-      + '<div class="config-appearance-row">'
-      + '<span class="config-row-label"><span class="config-row-icon">' + icone('lock') + '</span>'
-      + '<input id="sync-senha" type="password" autocomplete="current-password" placeholder="Sua senha" data-acao="sync-entrar" data-evento="keydown-enter" style="font-size:16px;text-align:left !important;color:var(--text);width:100%;"/></span>'
-      + '</div>'
-      + '<div class="config-appearance-row" style="justify-content:flex-end;gap:8px;">'
-      + '<button type="button" class="btn btn-ghost btn-sm" data-acao="sync-criar-conta" ' + (_syncOcupado ? 'disabled' : '') + ' style="border-radius:20px;padding:4px 10px;flex-shrink:0;">Criar conta</button>'
-      + '<button type="button" class="btn btn-primary btn-sm" data-acao="sync-entrar" ' + (_syncOcupado ? 'disabled' : '') + ' style="border-radius:20px;padding:4px 10px;flex-shrink:0;">Entrar</button>'
+    // Preserva e-mail/senha digitados entre re-renders e troca de modo.
+    var inpE = document.getElementById('sync-email');
+    var inpS = document.getElementById('sync-senha');
+    if(inpE && inpE.value) _syncEmailDigitado = String(inpE.value).trim();
+    var senhaDigitada = inpS ? (inpS.value || '') : '';
+    var criando = _configModoAuth === 'criar';
+    html += '<div class="config-login">'
+      + '<div class="config-login-titulo">' + (criando ? 'Criar conta' : 'Entrar') + '</div>'
+      + '<div class="config-login-sub">' + (criando
+          ? 'Crie sua conta para sincronizar suas contas entre aparelhos.'
+          : 'Entre para sincronizar suas contas entre aparelhos.') + '</div>'
+      + authFormularioHtml('config', _syncEmailDigitado, senhaDigitada)
       + '</div>';
-    html += '<div class="config-backup-status">' + icone('info','font-size:17px;color:var(--muted);')
-      + '<span>Crie a conta uma vez e entre com a mesma senha nos outros aparelhos para sincronizar. Sem conta, os dados ficam só aqui.</span></div>';
   } else {
-    html += '<div class="config-appearance-row">'
-      + '<span class="config-row-label"><span class="config-row-icon">' + icone('cloud_upload') + '</span>'
-      + '<span style="min-width:0;overflow:hidden;text-overflow:ellipsis;">' + esc(_syncSessao.user.email || 'Conta conectada') + '</span></span>'
-      + '<button type="button" class="btn btn-ghost btn-sm" data-acao="sync-sair" ' + ((_syncOcupado || _syncSaindo) ? 'disabled' : '') + ' style="border-radius:20px;padding:4px 10px;flex-shrink:0;">' + (_syncSaindo ? 'Sincronizando…' : 'Sair') + '</button>'
-      + '</div>'
-      + '<div class="config-appearance-row">'
-      + '<span class="config-row-label"><span class="config-row-icon">' + icone('autorenew') + '</span>'
-      + '<span style="font-size:14px;color:var(--muted);">' + esc(syncTextoStatus()) + '</span></span>'
-      + '<button type="button" class="btn btn-ghost btn-sm" data-acao="sincronizar-agora" ' + (_syncOcupado ? 'disabled' : '') + ' style="border-radius:20px;padding:4px 10px;flex-shrink:0;">Sincronizar agora</button>'
-      + '</div>';
+    html += '<div class="config-group"><div class="config-conta">'
+      + '<div class="config-conta-email">' + esc(_syncSessao.user.email || 'Conta conectada') + '</div>'
+      + '<div class="config-conta-status">' + esc(syncTextoStatus()) + '</div>'
+      + '<div class="config-conta-acoes">'
+      + '<button type="button" class="btn btn-ghost" data-acao="sincronizar-agora" ' + (_syncOcupado ? 'disabled' : '') + '>Sincronizar agora</button>'
+      + '<button type="button" class="btn btn-ghost btn-sair" data-acao="sync-sair" ' + ((_syncOcupado || _syncSaindo) ? 'disabled' : '') + '>' + (_syncSaindo ? 'Sincronizando…' : 'Sair') + '</button>'
+      + '</div></div></div>';
   }
-  html += '</div>';
   el.innerHTML = html;
 }
 function deveMostrarBoasVindas(){
@@ -3402,7 +3474,8 @@ function deveMostrarBoasVindas(){
 }
 function dispensarBoasVindas(){
   storageSet('cm_boas_vindas_dispensada', 'true');
-  _bvErro = '';
+  _bvErro = ''; _bvModoAuth = 'entrar';
+  var inpS = document.getElementById('bv-senha'); if(inpS) inpS.value = '';
   renderBoasVindas();
 }
 function renderBoasVindas(){
@@ -3420,17 +3493,14 @@ function renderBoasVindas(){
   var senha = inpS ? (inpS.value || '') : '';
   var linkIcone = document.querySelector ? document.querySelector('link[rel="icon"]') : null;
   var logo = linkIcone ? (linkIcone.href || linkIcone.getAttribute && linkIcone.getAttribute('href') || '') : '';
+  var criando = _bvModoAuth === 'criar';
   el.innerHTML = '<div class="bv-card">'
     + (logo ? '<img class="bv-logo" id="bv-logo" alt="" src="' + esc(logo) + '"/>' : '')
-    + '<div class="bv-titulo">Contas do Mês</div>'
-    + '<div class="bv-sub">Suas contas do mês organizadas em um só lugar: fatura, vencimentos e o que falta pagar. Criado por Alec.</div>'
-    + '<div class="bv-erro' + (_bvErro ? ' show' : '') + '" id="bv-erro" role="alert">' + esc(_bvErro) + '</div>'
-    + '<input id="bv-email" type="email" inputmode="email" autocomplete="email" placeholder="Seu e-mail" value="' + esc(email) + '"/>'
-    + '<input id="bv-senha" type="password" autocomplete="current-password" placeholder="Sua senha" value="' + esc(senha) + '" data-acao="bv-entrar" data-evento="keydown-enter"/>'
-    + '<button type="button" class="btn btn-primary bv-btn" data-acao="bv-entrar" ' + (_syncOcupado ? 'disabled' : '') + '>'
-    + (_syncOcupado && _syncAcaoOcupada === 'entrar' ? 'Entrando…' : 'Entrar') + '</button>'
-    + '<button type="button" class="btn btn-ghost bv-btn" data-acao="bv-criar-conta" ' + (_syncOcupado ? 'disabled' : '') + '>'
-    + (_syncOcupado && _syncAcaoOcupada === 'criar' ? 'Criando conta…' : 'Criar conta') + '</button>'
+    + '<div class="bv-titulo">' + (criando ? 'Criar conta' : 'Contas do Mês') + '</div>'
+    + '<div class="bv-sub">' + (criando
+        ? 'Crie sua conta para sincronizar suas contas entre aparelhos.'
+        : 'Suas contas do mês organizadas em um só lugar: fatura, vencimentos e o que falta pagar. Criado por Alec.') + '</div>'
+    + authFormularioHtml('boas-vindas', email, senha)
     + '<button type="button" class="bv-continuar" data-acao="bv-continuar">Continuar sem conta</button>'
     + '</div>';
   el.classList.add('open');
@@ -3711,6 +3781,10 @@ var ACOES = {
   'bv-entrar': function(){ syncEntrarSenha('boas-vindas'); },
   'bv-criar-conta': function(){ syncCriarConta('boas-vindas'); },
   'bv-continuar': function(){ dispensarBoasVindas(); },
+  'sync-modo-criar': function(){ alternarModoAuth('config', 'criar'); },
+  'sync-modo-entrar': function(){ alternarModoAuth('config', 'entrar'); },
+  'bv-modo-criar': function(){ alternarModoAuth('boas-vindas', 'criar'); },
+  'bv-modo-entrar': function(){ alternarModoAuth('boas-vindas', 'entrar'); },
   'sincronizar-agora': function(){ sincronizarAgora(); },
   'selecionar-texto': function(el){ el.select(); el.setSelectionRange(0, 99999); },
   'compartilhar-resumo': function(){ compartilharResumo(); },
