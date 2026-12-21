@@ -3017,12 +3017,14 @@ async function syncCriarConta(origem){
   renderSyncSection(); renderBoasVindas();
 }
 function syncSair(){
-  // Sair nunca apaga os dados locais. Limpa a dispensa para as
-  // boas-vindas voltarem na próxima abertura (sem reabrir agora).
+  // Sair nunca apaga os dados locais. Limpa a dispensa e volta
+  // direto para a tela de login (boas-vindas).
   storageRemove('cm_boas_vindas_dispensada');
   if(_syncTimer){ clearTimeout(_syncTimer); _syncTimer = null; }
   _syncStatus = '';
   syncDeslogarLocal();
+  if(typeof closeConfig === 'function') closeConfig();
+  renderBoasVindas();
   toast('Você saiu. Os dados continuam neste aparelho.');
 }
 
