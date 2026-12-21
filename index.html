@@ -401,6 +401,12 @@ button.hero-info{cursor:pointer;}
 .cat-avatar .ic{font-size:20px;}
 .venc-chip{display:inline-block;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:700;background:var(--warning-bg);color:var(--warning);}
 .venc-chip.perigo{background:var(--danger-bg);color:var(--danger);}
+.chip-estimativa{display:inline-block;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:700;background:var(--warning-bg);color:var(--warning);}
+.item-valor.estimado{color:var(--muted);opacity:.75;}
+.toggle-linha{display:flex;align-items:flex-start;gap:10px;cursor:pointer;padding:4px 2px;}
+.toggle-linha .toggle-check{width:22px;height:22px;min-width:22px;margin-top:1px;padding:0;accent-color:var(--primary);cursor:pointer;}
+.toggle-linha strong{display:block;font-size:14px;font-weight:600;color:var(--text);}
+.toggle-linha small{display:block;font-size:12px;font-weight:400;color:var(--muted);margin-top:2px;line-height:1.35;}
 .modal-overlay.sheet{align-items:flex-end;padding:0;}
 .sheet-box{background:var(--bg);border-radius:26px 26px 0 0;padding:10px 20px calc(24px + env(safe-area-inset-bottom, 0px));width:100%;max-width:540px;box-shadow:0 -8px 40px rgba(0,0,0,.2);max-height:92vh;overflow-y:auto;animation:slideUp .5s var(--spring);}
 .sheet-box::before{content:"";display:block;width:36px;height:5px;border-radius:3px;background:var(--fill);margin:0 auto 14px;}
@@ -643,6 +649,7 @@ input,select{min-height:48px;}
       <div class="form-group"><label>Valor-base (R$)</label><input id="mfix-valor" type="text" inputmode="decimal" placeholder="0,00"/></div>
       <div class="form-group"><label>Dia Venc.</label><input id="mfix-venc" type="number" min="1" max="31" placeholder="Opcional" inputmode="numeric"/></div>
       <details class="mais-opcoes" id="mais-fix"><summary>Mais opções</summary><div class="form-grid">
+      <div class="form-group full"><label class="toggle-linha" for="mfix-variavel"><input type="checkbox" id="mfix-variavel" class="toggle-check"/><span><strong>Valor varia todo mês</strong><small>Ao virar o mês, o valor entra como estimativa até você confirmar o novo.</small></span></label></div>
       <div class="form-group full"><label>Começa em</label><input id="mfix-inicio" type="month"/><span class="ferr" style="color:var(--muted);">Vazio = desde sempre (aparece em todos os meses).</span></div>
       <div class="form-group full"><label>Descrição / Nota</label><input id="mfix-desc" placeholder="Opcional"/></div>
       <div class="form-group full"><label>Link do Boleto/Comprovante</label><input id="mfix-link" placeholder="https://..."/></div>
@@ -653,6 +660,7 @@ input,select{min-height:48px;}
     </div>
         <div class="modal-acoes-extra">
       <button type="button" class="btn btn-ghost btn-prioridade" id="btn-prio-fixo" aria-pressed="false" data-acao="toggle-prioridade-modal" data-arg="fixo"></button>
+      <button type="button" class="btn btn-ghost" id="btn-confirmar-valor-fixo" data-acao="confirmar-valor-fixo" style="display:none;">Confirmar valor deste mês</button>
     </div>
 <div class="modal-actions">
       <button type="button" class="btn btn-danger" data-acao="excluir-do-modal" data-arg="fixo" style="margin-right:auto;"><svg class="ic" aria-hidden="true" focusable="false"><use href="#ic-delete"></use></svg> Excluir</button>
@@ -782,6 +790,7 @@ input,select{min-height:48px;}
     </div>
     <details class="mais-opcoes" id="mais-nova-conta" style="margin-top:14px;"><summary>Mais opções</summary>
       <div class="form-grid">
+        <div class="form-group full" id="nc-variavel-wrap"><label class="toggle-linha" for="nc-variavel"><input type="checkbox" id="nc-variavel" class="toggle-check"/><span><strong>Valor varia todo mês</strong><small>Ao virar o mês, o valor entra como estimativa até você confirmar o novo.</small></span></label></div>
         <div class="form-group full"><label for="nc-desc">Descrição / Nota</label><input id="nc-desc" placeholder="Opcional" autocomplete="off"/></div>
         <div class="form-group full"><label for="nc-link">Link do boleto/site</label><input id="nc-link" placeholder="https://..." autocomplete="off"/></div>
       </div>
@@ -907,6 +916,7 @@ function sanitizarItens(lista, tipo){
       link: typeof x.link === 'string' ? x.link : ''
     };
     if(tipo === 'fixo' && isMesKey(x.inicio)) item.inicio = x.inicio;
+    if(tipo === 'fixo' && x.variavel === true) item.variavel = true;
     if(tipo === 'parcelado'){
       var total = Math.floor(Number(x.total));
       var atual = Math.floor(Number(x.atual));
@@ -1025,7 +1035,7 @@ function rotuloInicioFixo(f){
 }
 // Valor efetivo de um fixo num mês: override do mês, senão o último override
 // anterior (qualquer mês <= selecionado), senão o valor-base.
-function valorFixoNoMes(f, key){
+function origemValorFixo(f, key){
   var fullId = 'fix_' + f.id;
   var melhorKey = null;
   Object.keys(overrides).forEach(function(k){
@@ -1033,8 +1043,22 @@ function valorFixoNoMes(f, key){
       if(!melhorKey || k > melhorKey) melhorKey = k;
     }
   });
-  if(melhorKey) return overrides[melhorKey][fullId];
-  return numeroNaoNegativo(f.valor);
+  if(melhorKey) return {valor:overrides[melhorKey][fullId],
+    origem:(melhorKey === key ? 'mes' : 'anterior'), origemKey:melhorKey};
+  return {valor:numeroNaoNegativo(f.valor), origem:'base', origemKey:null};
+}
+function valorFixoNoMes(f, key){ return origemValorFixo(f, key).valor; }
+// Fixa variável sem override do mês: o valor exibido é estimativa herdada
+// (do último mês informado ou do valor-base) até ser confirmado/editado.
+function estimativaFixo(f, key){
+  if(!f || f.variavel !== true || !fixoAtivoNoMes(f, key)) return null;
+  var o = origemValorFixo(f, key);
+  if(o.origem === 'mes') return null;
+  return {valor:o.valor, origem:o.origem,
+    texto:(o.origem === 'anterior' ? 'estimativa · mês passado' : 'estimativa')};
+}
+function seloEstimativa(est){
+  return est ? '<span class="chip-estimativa">'+esc(est.texto)+'</span>' : '';
 }
 
 // NOME DO APP
@@ -1307,12 +1331,13 @@ function getItensMes(ano,mes){
      var valorFinal = (ov !== undefined) ? ov : item.valor;
      items.push({id:item.id, realId:item.realId, tipo:tipo, nome:item.nome,
        valor:numeroNaoNegativo(valorFinal), cat:item.cat || 'Outros', venc:item.venc,
-       desc:item.desc, link:item.link, sub:sub});
+       desc:item.desc, link:item.link, sub:sub, estimativa:item.estimativa || null});
   }
   fixos.forEach(function(f){
     if(!fixoAtivoNoMes(f, key)) return;
     process({id:'fix_'+f.id, realId:f.id, nome:f.nome, valor:valorFixoNoMes(f,key),
-      cat:f.cat, venc:f.venc, desc:f.desc, link:f.link}, 'fixo', 'Fixo');
+      cat:f.cat, venc:f.venc, desc:f.desc, link:f.link,
+      estimativa:estimativaFixo(f, key)}, 'fixo', 'Fixo');
   });
   parcelados.forEach(function(p){
     var numero = numeroParcelaNoMes(p, ano, mes);
@@ -1394,6 +1419,14 @@ function openValorMes(itemId, nomeConta, overrideAtual, valorEfetivo){
   if(sub)   sub.textContent   = MESES[mesAtual-1]+' '+anoAtual
     + ' — vazio volta ao valor herdado/base (' + fmt(valorEfetivo, true) + '); 0 registra mês zerado.';
   if(inp){ inp.value = (overrideAtual === undefined ? '' : String(overrideAtual).replace('.',',')); }
+  var btnConf = document.getElementById('modal-valor-confirmar');
+  if(btnConf){
+    var realIdConf = Number(String(itemId).replace('fix_',''));
+    var fConf = fixos.find(function(x){ return x.id === realIdConf; });
+    var mostrarConf = !!(fConf && estimativaFixo(fConf, mesKey()) && !isPago(itemId));
+    btnConf.style.display = mostrarConf ? '' : 'none';
+    if(mostrarConf) btnConf.textContent = 'Confirmar valor deste mês (' + fmt(valorEfetivo, true) + ')';
+  }
   openModal('modal-valor');
   setTimeout(function(){ var el=document.getElementById('modal-valor-input'); if(el) el.focus(); }, 300);
 }
@@ -1414,6 +1447,36 @@ function confirmarValorMes(){
   closeModal('modal-valor');
   _valorMesItemId = null;
   renderMes(document.getElementById('main-content'));
+}
+
+function gravarConfirmacaoValor(f){
+  if(!f) return false;
+  var key = mesKey();
+  if(!overrides[key]) overrides[key] = {};
+  overrides[key]['fix_' + f.id] = valorFixoNoMes(f, key);
+  save('cm_overrides', overrides);
+  return true;
+}
+function confirmarValorHerdado(){
+  if(!_valorMesItemId) return;
+  var realId = Number(String(_valorMesItemId).replace('fix_',''));
+  var f = fixos.find(function(x){ return x.id === realId; });
+  if(!gravarConfirmacaoValor(f)) return;
+  closeModal('modal-valor');
+  _valorMesItemId = null;
+  rerenderAtual();
+  toast('Valor confirmado para este mês ✓');
+}
+function confirmarValorFixoEdit(){
+  var f = fixos.find(function(x){ return x.id === editFixId; });
+  if(!f) return;
+  var chk = document.getElementById('mfix-variavel');
+  if(chk && chk.checked) f.variavel = true; else delete f.variavel;
+  save('cm_fixos', fixos);
+  if(!gravarConfirmacaoValor(f)) return;
+  closeModal('modal-fix');
+  rerenderAtual();
+  toast('Valor confirmado para este mês ✓');
 }
 
 function limparReferencias(fullId){
@@ -1517,7 +1580,8 @@ function buildItemRowHome(i, isPagoStatus) {
   else if(i.tipo === 'pontual') subPartes.push('Pontual');
   var chip = chipVencimento(i, isPagoStatus);
   if(!chip && i.venc) subPartes.push('Dia ' + i.venc);
-  var subHtml = subPartes.join(' · ') + (chip ? ' ' + chip : '');
+  var seloEst = (!isPagoStatus && i.estimativa) ? seloEstimativa(i.estimativa) : '';
+  var subHtml = subPartes.join(' · ') + (chip ? ' ' + chip : '') + (seloEst ? ' ' + seloEst : '');
 
   var editClick = 'data-acao="editar-da-home" data-arg="'+i.tipo+'" data-arg2="'+i.realId+'"';
   var chkClick = 'data-acao="toggle-pago" data-arg="'+i.id+'"';
@@ -1529,7 +1593,7 @@ function buildItemRowHome(i, isPagoStatus) {
                   '<div class="item-nome"><span class="item-nome-text">'+esc(i.nome)+'</span>'+prioHtml+linkHtml+'</div>' +
                   '<div class="item-sub">'+subHtml+'</div>'+descHtml+
                 '</div>' +
-                '<div class="item-valor" style="'+(i.tipo==="fixo"&&!i.valor?'color:var(--warning);font-size:12px;cursor:pointer;':'')+'"'+(i.tipo==="fixo"&&!i.valor?' data-acao="editar-da-home" data-arg="fixo" data-arg2="'+i.realId+'"':'')+'>'+  (i.tipo==="fixo"&&!i.valor?''+icone('attach_money','font-size:18px;vertical-align:middle;')+'':fmt(i.valor))+'</div>' +
+                '<div class="item-valor'+((!isPagoStatus && i.estimativa) ? ' estimado' : '')+'" style="'+(i.tipo==="fixo"&&!i.valor?'color:var(--warning);font-size:12px;cursor:pointer;':'')+'"'+(i.tipo==="fixo"&&!i.valor?' data-acao="editar-da-home" data-arg="fixo" data-arg2="'+i.realId+'"':'')+'>'+  (i.tipo==="fixo"&&!i.valor?''+icone('attach_money','font-size:18px;vertical-align:middle;')+'':fmt(i.valor))+'</div>' +
             '</div>';
 }
 
@@ -2135,9 +2199,11 @@ function buildFixosHtml(){
     var comecou = fixoAtivoNoMes(f, mesKey());
     var inicioText = f.inicio ? ' <span class="venc-text">· '+(comecou ? 'desde ' : 'começa ')+rotuloInicioFixo(f)+'</span>' : '';
     var chipInicio = comecou ? '' : ' <span class="chip-status">Começa '+rotuloInicioFixo(f)+'</span>';
+    var estFixo = isPago('fix_'+f.id) ? null : estimativaFixo(f, mesKey());
+    var seloEst = estFixo ? ' '+seloEstimativa(estFixo) : '';
     return '<div class="item-row" data-acao="abrir-edit-fixo" data-arg="'+f.id+'">'+avatarCategoria(f.cat)+
-           '<div class="item-info"><div class="item-nome"><span class="item-nome-text">'+esc(f.nome)+'</span>'+chipInicio+'</div><div class="item-sub">'+esc(f.cat)+vencText+inicioText+'</div></div>'+
-           '<div class="item-valor"'+(comecou?'':' style="opacity:.45;"')+'>'+fmt(valorFixoNoMes(f, mesKey()))+'</div></div>';
+           '<div class="item-info"><div class="item-nome"><span class="item-nome-text">'+esc(f.nome)+'</span>'+chipInicio+'</div><div class="item-sub">'+esc(f.cat)+vencText+inicioText+seloEst+'</div></div>'+
+           '<div class="item-valor'+(estFixo ? ' estimado' : '')+'"'+(comecou?'':' style="opacity:.45;"')+'>'+fmt(valorFixoNoMes(f, mesKey()))+'</div></div>';
   }).join('');
 
   list+='</div></div>';
@@ -2268,8 +2334,16 @@ function openEditFixo(id){
   document.getElementById('mfix-link').value=f.link || '';
   document.getElementById('mfix-cat').value = migrarCategoria(f.cat);
   document.getElementById('mfix-inicio').value = f.inicio || '';
+  var chkVar = document.getElementById('mfix-variavel');
+  if(chkVar) chkVar.checked = f.variavel === true;
+  var btnConfFixo = document.getElementById('btn-confirmar-valor-fixo');
+  if(btnConfFixo){
+    var mostrarConfFixo = !!(estimativaFixo(f, mesKey()) && !isPago('fix_' + f.id));
+    btnConfFixo.style.display = mostrarConfFixo ? '' : 'none';
+    if(mostrarConfFixo) btnConfFixo.textContent = 'Confirmar valor deste mês (' + fmt(valorFixoNoMes(f, mesKey()), true) + ')';
+  }
   var mais = document.getElementById('mais-fix');
-  if(mais) mais.open = !!((f.desc) || (f.link) || (f.inicio));
+  if(mais) mais.open = !!((f.desc) || (f.link) || (f.inicio) || (f.variavel));
   sincronizarBotaoPrioridade('fixo');
   openModal('modal-fix');
 }
@@ -2287,6 +2361,8 @@ function salvarEdicaoFixo(){
   var inicioBruto=document.getElementById('mfix-inicio').value.trim();
   if(inicioBruto && !isMesKey(inicioBruto)){toast('Mês de início inválido.',true);return;}
   f.nome=nome; f.valor=valor; f.venc=venc.valor;
+  var chkVarSalvar = document.getElementById('mfix-variavel');
+  if(chkVarSalvar && chkVarSalvar.checked) f.variavel = true; else delete f.variavel;
   if(inicioBruto) f.inicio=inicioBruto; else delete f.inicio;
   f.desc=document.getElementById('mfix-desc').value.trim();
   f.link=link.valor;
@@ -2493,6 +2569,8 @@ function selecionarTipoNovaConta(tipo){
       btn.setAttribute('aria-pressed', t === tipo ? 'true' : 'false');
     }
   });
+  var wrapVariavel = document.getElementById('nc-variavel-wrap');
+  if(wrapVariavel) wrapVariavel.style.display = tipo === 'fixa' ? '' : 'none';
   var mostrarParcelas = tipo === 'parcelada';
   ['nc-parcelas-atual-wrap','nc-parcelas-total-wrap'].forEach(function(id){
     var el = document.getElementById(id);
@@ -2519,6 +2597,8 @@ function abrirNovaConta(tipo){
     var el = document.getElementById(id);
     if(el) el.value = '';
   });
+  var chkNcVar = document.getElementById('nc-variavel');
+  if(chkNcVar) chkNcVar.checked = false;
   var atual = document.getElementById('nc-atual');
   var total = document.getElementById('nc-total');
   if(atual) atual.value = '1';
@@ -2559,8 +2639,19 @@ function salvarNovaConta(){
   }
   if(!venc.ok){ toast('Dia de vencimento deve ser de 1 a 31.', true); return false; }
   if(novaContaTipo === 'fixa'){
-    fixos.push({id:novoId(), nome:nome, valor:valor, inicio:mesKey(), cat:cat, venc:venc.valor, desc:desc, link:link.valor});
+    var chkNcVarSalvar = document.getElementById('nc-variavel');
+    var ehVariavel = !!(chkNcVarSalvar && chkNcVarSalvar.checked);
+    var novaFixa = {id:novoId(), nome:nome, valor:valor, inicio:mesKey(), cat:cat, venc:venc.valor, desc:desc, link:link.valor};
+    if(ehVariavel) novaFixa.variavel = true;
+    fixos.push(novaFixa);
     save('cm_fixos', fixos);
+    // Valor informado na criação já é o confirmado deste mês;
+    // a estimativa só aparece a partir do mês seguinte.
+    if(ehVariavel){
+      if(!overrides[mesKey()]) overrides[mesKey()] = {};
+      overrides[mesKey()]['fix_' + novaFixa.id] = valor;
+      save('cm_overrides', overrides);
+    }
   } else if(novaContaTipo === 'parcelada'){
     var parcelas = lerParcelas('nc-atual', 'nc-total');
     if(!parcelas.ok){ toast('Parcela atual deve ser inteiro entre 1 e o total.', true); return false; }
@@ -3318,6 +3409,8 @@ function validarItemBackup(x, chave) {
     if (x[campo] !== undefined && x[campo] !== null && !isMesKey(x[campo]))
       throw new Error('Campo ' + campo + ' inválido em ' + chave + '.');
   });
+  if (x.variavel !== undefined && typeof x.variavel !== 'boolean')
+    throw new Error('Campo variavel inválido em ' + chave + '.');
 }
 function validarEsquemaBackup(chave, valor) {
   const erro = function(){ throw new Error('Conteúdo inválido para ' + chave + '.'); };
@@ -3537,7 +3630,9 @@ var ACOES = {
   'compartilhar-resumo': function(){ compartilharResumo(); },
   'copiar-resumo': function(){ copiarResumo(); },
   'revisar-contas-virada': function(){ closeModal('modal-virada'); switchSection('contas'); },
-  'confirmar-valor-mes': function(){ confirmarValorMes(); }
+  'confirmar-valor-mes': function(){ confirmarValorMes(); },
+  'confirmar-valor-herdado': function(){ confirmarValorHerdado(); },
+  'confirmar-valor-fixo': function(){ confirmarValorFixoEdit(); }
 };
 function despacharAcao(e){
   var el = (e.target && e.target.closest) ? e.target.closest('[data-acao]') : null;
@@ -3614,6 +3709,7 @@ inicializarSync();
     <input type="text" id="modal-valor-input" placeholder="0,00" inputmode="decimal"
       style="width:100%;font-size:22px;font-weight:600;text-align:center;padding:14px;border:1px solid var(--border);border-radius:var(--ri);background:var(--bg);color:var(--text);font-family:inherit;"
       data-acao="confirmar-valor-mes" data-evento="keydown-enter"/>
+    <button type="button" class="btn btn-ghost" id="modal-valor-confirmar" data-acao="confirmar-valor-herdado" style="display:none;width:100%;margin-top:12px;">Confirmar valor deste mês</button>
     <div class="modal-actions">
       <button type="button" class="btn btn-ghost" data-acao="fechar-modal" data-arg="modal-valor">Cancelar</button>
       <button type="button" class="btn btn-primary" data-acao="confirmar-valor-mes">Confirmar</button>
