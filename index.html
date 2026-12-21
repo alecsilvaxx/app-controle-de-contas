@@ -492,6 +492,7 @@ input,select{min-height:48px;}
 
 /* ══ SIMPLIFICAÇÃO: chips de status, mais opções, meses expansíveis ══ */
 .status-chips{display:flex;gap:8px;padding:12px 16px 4px;flex-wrap:wrap;}
+.fatura-resumo{font-size:12.5px;color:var(--muted);margin-top:2px;}
 .status-chip{border:1px solid var(--border);background:var(--surface);color:var(--muted);border-radius:999px;padding:8px 14px;min-height:40px;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;}
 .status-chip.active{background:var(--primary);border-color:var(--primary);color:var(--on-primary);}
 .hero-herdada{display:block;font-size:12px;font-weight:500;color:var(--muted);margin-top:2px;}
@@ -1098,6 +1099,14 @@ function toggleOcultarValores(){
   rerenderAtual();
 }
 
+// Fatura do Mês recolhida/expandida na Home (persistido entre meses).
+var faturaRecolhida = load('cm_fatura_recolhida', false) === true;
+function toggleFaturaRecolhida(){
+  faturaRecolhida = !faturaRecolhida;
+  save('cm_fatura_recolhida', faturaRecolhida);
+  renderMes(document.getElementById('main-content'));
+}
+
 // ══════════════════════════════════════════
 // SWIPE LOGIC (ARRATAR HORIZONTALMENTE DIREITA P/ ESQUERDA)
 // ══════════════════════════════════════════
@@ -1214,7 +1223,6 @@ function mudarMes(d){
   mesAtual+=d;
   if(mesAtual>12){mesAtual=1;anoAtual++;}
   if(mesAtual<1){mesAtual=12;anoAtual--;}
-  filtroCategoria = '';
   filtroContasCat = '';
   rerenderAtual();
 }
@@ -1307,7 +1315,6 @@ function renderSeletorMes(){
 function irParaMes(ano, mes){
   anoAtual = ano;
   mesAtual = mes;
-  filtroCategoria = '';
   filtroContasCat = '';
   closeModal('modal-mes-picker');
   rerenderAtual();
@@ -1316,7 +1323,6 @@ function voltarHoje(){
   var f = faturaCorrente();
   anoAtual = f.ano;
   mesAtual = f.mes;
-  filtroCategoria = '';
   filtroContasCat = '';
   rerenderAtual();
 }
@@ -1445,9 +1451,6 @@ function confirmarValorMes(){
   _valorMesItemId = null;
   renderMes(document.getElementById('main-content'));
 }
-
-var filtroCategoria = '';  // filtro ativo na home
-
 
 function limparReferencias(fullId){
   [pagamentos, overrides, exclusoes].forEach(function(mapa){
@@ -1654,19 +1657,18 @@ function setFiltroStatusHome(status){
 function renderMes(el){
   try {
     var rawItems = getItensMes();
-    // Totais sempre sobre o mês inteiro — chips/filtro só afetam a lista.
+    // Totais sempre sobre o mês inteiro — chips só afetam a lista.
     var total=0,pago=0;
     rawItems.forEach(function(i){total+=i.valor;if(isPago(i.id))pago+=i.valor;});
     var pendentesRaw = rawItems.filter(function(i){ return !isPago(i.id); });
     var pagasRaw = rawItems.filter(function(i){ return isPago(i.id); });
-    var passaFiltro = function(i){ return !filtroCategoria || i.cat === filtroCategoria; };
     var comparar = function(a, b) {
       var vA = a.venc || 999, vB = b.venc || 999;
       if(vA !== vB) return vA - vB;
       return (a.nome||'').localeCompare(b.nome||'');
     };
-    var pendentes = pendentesRaw.filter(passaFiltro).slice().sort(comparar);
-    var pagas = pagasRaw.filter(passaFiltro).slice().sort(comparar);
+    var pendentes = pendentesRaw.slice().sort(comparar);
+    var pagas = pagasRaw.slice().sort(comparar);
 
     function htmlPendentes(){
       if(!pendentes.length) return '';
@@ -1697,7 +1699,6 @@ function renderMes(el){
     if(!rowsHtml){
       var msg;
       if(!rawItems.length) msg = 'Nenhuma conta neste mês.';
-      else if(filtroCategoria) msg = 'Nenhuma conta encontrada para o filtro de categoria.';
       else if(filtroStatusHome === 'pagas') msg = 'Nenhuma conta paga ainda neste mês.';
       else if(filtroStatusHome === 'pendentes' && !pendentesRaw.length) msg = 'Tudo pago neste mês!';
       else msg = 'Nenhuma conta encontrada.';
@@ -1708,30 +1709,34 @@ function renderMes(el){
       return '<button type="button" class="status-chip'+(ativo?' active':'')+'" aria-pressed="'+(ativo?'true':'false')+'"'
         + ' onclick="setFiltroStatusHome(\''+status+'\')">'+rotulo+' ('+qtd+')</button>';
     }
+    var resumoRecolhida = pendentesRaw.length
+      + (pendentesRaw.length === 1 ? ' pendente' : ' pendentes')
+      + ' · ' + fmt(total - pago);
+    var rotuloRecolher = faturaRecolhida ? 'Expandir fatura do mês' : 'Recolher fatura do mês';
     el.innerHTML =
       buildHeroFatura(total, pago, pendentesRaw) +
       '<div class="card" style="padding:0;overflow:hidden;">'+
-        '<div style="padding:14px 16px 10px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:8px;">'+
+        '<div style="padding:14px 16px 10px;'+(faturaRecolhida?'':'border-bottom:1px solid var(--border);')+'display:flex;align-items:center;justify-content:space-between;gap:8px;">'+
           '<div style="display:flex;align-items:center;gap:8px;flex:1;">'+
             icone('receipt_long','font-size:20px; color:var(--primary);')+
             '<div class="card-title" style="margin-bottom:0;">'+
-              '<div class="card-title-text">Fatura do Mês</div>'+
+              '<div>'+
+                '<div class="card-title-text">Fatura do Mês</div>'+
+                (faturaRecolhida ? '<div class="fatura-resumo">'+resumoRecolhida+'</div>' : '')+
+              '</div>'+
             '</div>'+
           '</div>'+
-          '<button type="button" onclick="setFiltroCategoria(\'\')" title="Limpar filtro" aria-label="Limpar filtro de categoria" style="background:none;border:none;cursor:pointer;color:'+(filtroCategoria?'var(--primary)':'var(--muted)')+';padding:4px 6px;flex-shrink:0;display:'+(filtroCategoria?'flex':'none')+';align-items:center;">'+
-            icone('filter_alt_off','font-size:18px;')+
-          '</button>'+
-          '<button type="button" id="btn-filtro-cat" onclick="toggleFiltroPanel()" title="Filtrar por categoria" aria-label="Filtrar por categoria" style="background:none;border:none;cursor:pointer;color:'+(filtroCategoria?'var(--primary)':'var(--muted)')+';padding:4px 6px;flex-shrink:0;">'+
-            icone('filter_list','font-size:20px;')+
+          '<button type="button" id="btn-recolher-fatura" onclick="toggleFaturaRecolhida()" title="'+rotuloRecolher+'" aria-label="'+rotuloRecolher+'" aria-expanded="'+(faturaRecolhida?'false':'true')+'" style="background:none;border:none;cursor:pointer;color:var(--muted);width:40px;height:40px;flex-shrink:0;display:flex;align-items:center;justify-content:center;border-radius:50%;">'+
+            icone(faturaRecolhida ? 'expand_more' : 'expand_less','font-size:22px;')+
           '</button>'+
         '</div>'+
+        (faturaRecolhida ? '' :
         '<div class="status-chips" role="group" aria-label="Filtrar por status">'
           + chip('todas','Todas',rawItems.length)
           + chip('pendentes','Pendentes',pendentesRaw.length)
           + chip('pagas','Pagas',pagasRaw.length)
         + '</div>'+
-        '<div id="filtro-cat-panel" style="display:none;padding:10px 16px 0;flex-wrap:wrap;gap:6px;"></div>'+
-        '<div style="padding:8px 16px 16px;"><div class="item-list">' + rowsHtml + '</div></div>'+
+        '<div style="padding:8px 16px 16px;"><div class="item-list">' + rowsHtml + '</div></div>')+
       '</div>';
   } catch (error) {
     console.error("Erro na Home:", error);
@@ -1740,17 +1745,7 @@ function renderMes(el){
 }
 
 
-function getCategoriasMes(){
-  var items = getItensMes();
-  var cats = {};
-  items.forEach(function(i){ if(i.cat) cats[i.cat]=true; });
-  return Object.keys(cats).sort();
-}
 
-function setFiltroCategoria(cat){
-  filtroCategoria = (filtroCategoria === cat) ? '' : cat; // toggle
-  renderMes(document.getElementById('main-content'));
-}
 
 function gerarTextoResumo(){
   var items = getItensMes();
@@ -1815,24 +1810,6 @@ function compartilharResumo(){
   }
 }
 
-function toggleFiltroPanel(){
-  var panel = document.getElementById('filtro-cat-panel');
-  if(!panel) return;
-  if(panel.style.display === 'flex'){
-    panel.style.display = 'none';
-    return;
-  }
-  var cats = getCategoriasMes();
-  panel.innerHTML = cats.map(function(cat){
-    var active = filtroCategoria === cat;
-    var safeCat = escAttr(cat);
-    return '<button type="button" onclick="setFiltroCategoria(\''+safeCat+'\')" '+
-      'style="padding:5px 12px;border-radius:20px;border:1px solid '+(active?'var(--primary)':'var(--border)')+';'+
-      'background:'+(active?'var(--primary)':'var(--surface)')+';color:'+(active?'#fff':'var(--text)')+';'+
-      'font-size:12px;font-weight:500;cursor:pointer;font-family:inherit;">'+esc(cat)+'</button>';
-  }).join('');
-  panel.style.display = 'flex';
-}
 
 
 // ══════════════════════════════════════════
@@ -2120,7 +2097,7 @@ function renderVisao(el){
 
 function buildFiltroPills(cats, filtroCurrent, fnName){
   if(!cats.length) return '';
-  var fnRef = fnName === 'setFiltroContas' ? 'setFiltroContas' : 'setFiltroCategoria';
+  var fnRef = 'setFiltroContas'; // filtro por categoria só existe em Contas
   var html = '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px;">';
   cats.forEach(function(cat){
     var active = filtroCurrent === cat;
@@ -2839,6 +2816,7 @@ const CM_BACKUP_KEYS = [
   'cm_fixos', 'cm_parcelados', 'cm_pontuais', 'cm_prioridades',
   'cm_pagamentos', 'cm_overrides', 'cm_exclusoes', 'cm_saldos',
   'cm_ultimo_acesso', 'cm_dark', 'cm_ocultar_valores', 'cm_ultimo_backup',
+  'cm_fatura_recolhida',
 ];
 const CM_BACKUP_KEYS_LEGADAS = [
   'cm_strings', 'cm_list_ordem', 'cm_tabs_config', 'cm_home_grid',
@@ -2941,7 +2919,7 @@ function validarEsquemaBackup(chave, valor) {
     case 'cm_ultimo_backup':
       if (valor !== null && (typeof valor !== 'string' || isNaN(new Date(valor).getTime()))) erro();
       break;
-    case 'cm_editor': case 'cm_dark': case 'cm_ocultar_valores':
+    case 'cm_editor': case 'cm_dark': case 'cm_ocultar_valores': case 'cm_fatura_recolhida':
       if (typeof valor !== 'boolean') erro();
       break;
     default:
