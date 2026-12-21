@@ -111,7 +111,7 @@ body.dark input:focus,body.dark select:focus{background:var(--fill);}
   .check-btn:hover{border-color:var(--primary);}
   .collapse-btn:hover{color:var(--primary);}
   .bb-item:hover{color:var(--primary);}
-  .swipe-content:hover{background:var(--bg);}
+  .item-row:hover{background:var(--bg);}
 }
 
 /* ══ TOPBAR (material translúcido) ══ */
@@ -262,14 +262,8 @@ input::placeholder{color:var(--muted);opacity:.7;}
 
 /* ══ LISTAS (agrupadas, separador fino) ══ */
 .item-list{display:flex;flex-direction:column;gap:0;}
-.swipe-wrapper { position:relative; overflow:hidden; border-radius:0; border:none; border-bottom:.5px solid var(--border); background:var(--surface); }
-.swipe-wrapper:last-child{border-bottom:none;}
-
-.swipe-action-right { position:absolute; right:0; top:0; bottom:0; width:120px; display:flex; align-items:center; justify-content:flex-end; padding-right:26px; cursor:pointer; z-index:1; }
-.swipe-action-right.prio-btn { background:#FF9500; color:#fff; }
-.swipe-action-right.delete-btn { background:#FF3B30; color:#fff; }
-
-.swipe-content { position:relative; z-index:2; background:var(--surface); transition:transform .4s var(--spring), background-color .2s; width:100%; display:flex; align-items:center; gap:12px; padding:13px 2px; cursor:pointer; }
+.item-row { border-bottom:.5px solid var(--border); background:var(--surface); transition:background-color .2s; width:100%; display:flex; align-items:center; gap:12px; padding:13px 2px; cursor:pointer; }
+.item-row:last-child{border-bottom:none;}
 
 .pago-row .item-info { opacity:0.5; }
 .pago-row .item-valor { opacity:0.5; }
@@ -360,17 +354,6 @@ body.dark .badge-pont{color:#DA8FFF;}
 #toast.show{opacity:1;transform:translateX(-50%) translateY(0) scale(1);}
 #toast.err-toast{color:var(--danger);}
 
-.lp-delete-btn{
-  position:absolute; right:10px; top:50%; transform:translateY(-50%);
-  background:var(--danger-bg); color:var(--danger);
-  border:none; border-radius:10px; padding:7px 12px;
-  font-size:13px; cursor:pointer; display:none; align-items:center; gap:4px;
-  font-family:inherit; font-weight:600; z-index:10;
-  box-shadow:0 2px 8px rgba(0,0,0,.12);
-}
-.swipe-content.lp-active .lp-delete-btn{ display:inline-flex; }
-.swipe-content.lp-active{ background:var(--danger-bg) !important; }
-body.dark .swipe-content.lp-active{ background:#3B1414 !important; }
 
 .venc-soon{ color:var(--warning) !important; font-weight:600; }
 .venc-hoje{ color:var(--danger) !important; font-weight:700; }
@@ -1107,60 +1090,6 @@ function toggleFaturaRecolhida(){
   renderMes(document.getElementById('main-content'));
 }
 
-// ══════════════════════════════════════════
-// SWIPE LOGIC (ARRATAR HORIZONTALMENTE DIREITA P/ ESQUERDA)
-// ══════════════════════════════════════════
-var touchStartX = 0;
-var activeSwipe = null;
-
-// ── Long Press — variáveis ──
-var _lpTimer = null;
-var _lpTarget = null;
-
-function cancelarLongPress(){
-  if(_lpTimer){ clearTimeout(_lpTimer); _lpTimer = null; }
-  _lpTarget = null;
-}
-document.addEventListener('touchstart', function(e) {
-  // Long press para excluir (linha da Home)
-  var sc0 = e.target.closest ? e.target.closest('.swipe-content') : null;
-  document.querySelectorAll('.swipe-content.lp-active').forEach(function(r){
-    if(r !== sc0) r.classList.remove('lp-active');
-  });
-  cancelarLongPress();
-  if(sc0 && sc0.querySelector('.lp-delete-btn')){
-    _lpTarget = sc0;
-    _lpTimer = setTimeout(function(){
-      if(_lpTarget){ _lpTarget.classList.add('lp-active'); }
-      _lpTimer = null;
-    }, 600);
-  }
-  // Swipe
-  var sc = sc0;
-  if(activeSwipe && activeSwipe !== sc) {
-     activeSwipe.style.transform = 'translateX(0)';
-     activeSwipe = null;
-  }
-  if(sc && e.touches[0]) { touchStartX = e.touches[0].clientX; }
-});
-
-document.addEventListener('touchmove', function(e) {
-  cancelarLongPress();
-  var sc = e.target.closest ? e.target.closest('.swipe-content') : null;
-  if(!sc || !touchStartX || !e.touches[0]) return;
-  var diff = touchStartX - e.touches[0].clientX;
-  var wrapper = sc.closest('.swipe-wrapper');
-  var hasRightAction = wrapper ? wrapper.querySelector('.swipe-action-right') : null;
-  if(diff > 45 && hasRightAction) {
-    sc.style.transform = 'translateX(-80px)';
-    activeSwipe = sc;
-  } else if(diff < -45) {
-    sc.style.transform = 'translateX(0)';
-    if(activeSwipe === sc) activeSwipe = null;
-  }
-});
-document.addEventListener('touchend', cancelarLongPress);
-document.addEventListener('touchcancel', cancelarLongPress);
 // Trava de zoom (pinça e gesto do iOS)
 ['gesturestart','gesturechange','gestureend'].forEach(function(ev){
   document.addEventListener(ev, function(e){ e.preventDefault(); }, {passive:false});
@@ -1398,7 +1327,6 @@ function togglePrioridadeModal(tipo){
   sincronizarBotaoPrioridade(tipo);
 }
 function togglePrioridade(id) {
-  activeSwipe = null;
   var idx = prioridades.indexOf(id);
   if(idx === -1) prioridades.push(id);
   else prioridades.splice(idx, 1);
@@ -1470,19 +1398,6 @@ function limparReferencias(fullId){
   save('cm_exclusoes', exclusoes);
   save('cm_prioridades', prioridades);
 }
-function excluirFixoDaHome(realId){
-  document.querySelectorAll('.swipe-content.lp-active').forEach(function(r){ r.classList.remove('lp-active'); });
-  var f = fixos.find(function(x){ return x.id === realId; });
-  if(!f) return;
-  confirmar('Excluir "'+f.nome+'"?', 'A conta será removida de todos os meses, incluindo o histórico dela.', function(){
-    fixos = fixos.filter(function(x){ return x.id !== realId; });
-    save('cm_fixos', fixos);
-    limparReferencias('fix_' + realId);
-    renderMes(document.getElementById('main-content'));
-    toast('Conta excluída.');
-  });
-}
-
 function excluirDoModal(tipo) {
   var realId = tipo==='fixo' ? editFixId : tipo==='parcelado' ? editParId : editPontId;
   if(!realId) return;
@@ -1492,7 +1407,6 @@ function excluirDoModal(tipo) {
 }
 
 function chamarExclusaoGlobal(fullId, tipo) {
-  activeSwipe = null;
   confirmar('Excluir para sempre?', 'Será removida de todos os meses, incluindo o histórico dela.', function(){
     var realId = parseInt(fullId.split('_')[1], 10);
     if(tipo === 'fixo'){ fixos = fixos.filter(function(x){return x.id !== realId;}); save('cm_fixos', fixos); }
@@ -1551,8 +1465,7 @@ function chipVencimento(i, isPagoStatus){
 }
 
 // CONSTRUTOR DE LINHA REUTILIZÁVEL 
-function buildItemRowHome(i, isPagoStatus, context) {
-  var allowPrioSwipe = (context === 'home');
+function buildItemRowHome(i, isPagoStatus) {
   var isPrio = prioridades.indexOf(i.id) !== -1;
   var prioHtml = isPrio ? ''+icone('star','','prio-star')+'' : '';
   var visual = visualCategoria(i.cat);
@@ -1570,16 +1483,10 @@ function buildItemRowHome(i, isPagoStatus, context) {
   if(!chip && i.venc) subPartes.push('Dia ' + i.venc);
   var subHtml = subPartes.join(' · ') + (chip ? ' ' + chip : '');
 
-  var prioClick = (!allowPrioSwipe) ? '' : 'onclick="togglePrioridade(\''+i.id+'\')"';
   var editClick = 'onclick="editarDaHome(\''+i.tipo+'\', '+i.realId+')"';
   var chkClick = 'onclick="event.stopPropagation(); togglePago(\''+i.id+'\')"';
 
-  var swipeRightAction = allowPrioSwipe ? '<div class="swipe-action-right prio-btn" '+prioClick+'>'+icone('star')+'</div>' : '';
-  var swipeClasses = (isPagoStatus?'pago-row':'');
-
-  return '<div class="swipe-wrapper">' +
-            swipeRightAction +
-            '<div class="swipe-content '+swipeClasses+'" data-item-id="'+i.id+'" '+editClick+'>' +
+  return '<div class="item-row'+(isPagoStatus?' pago-row':'')+'" data-item-id="'+i.id+'" '+editClick+'>' +
                 '<button type="button" class="check-btn '+(isPagoStatus?'checked':'')+'" aria-label="'+(isPagoStatus?'Desmarcar como paga':'Marcar como paga')+'" '+chkClick+'>'+icone('check','font-size:18px;')+'</button>' +
                 avatarHtml +
                 '<div class="item-info">' +
@@ -1587,9 +1494,7 @@ function buildItemRowHome(i, isPagoStatus, context) {
                   '<div class="item-sub">'+subHtml+'</div>'+descHtml+
                 '</div>' +
                 '<div class="item-valor" style="'+(i.tipo==="fixo"&&!i.valor?'color:var(--warning);font-size:12px;cursor:pointer;':'')+'"'+(i.tipo==="fixo"&&!i.valor?' onclick="editarDaHome(\'fixo\','+i.realId+')"':'')+'>'+  (i.tipo==="fixo"&&!i.valor?''+icone('attach_money','font-size:18px;vertical-align:middle;')+'':fmt(i.valor))+'</div>' +
-                (i.tipo==='fixo' ? '<button type="button" class="lp-delete-btn" onclick="event.stopPropagation();excluirFixoDaHome('+i.realId+')">'+icone('delete','font-size:14px;')+' Excluir</button>' : '') +
-            '</div>' +
-         '</div>';
+            '</div>';
 }
 
 // Renda efetiva do mês: a definida no mês ou a última anterior conhecida.
@@ -1684,13 +1589,13 @@ function renderMes(el){
       return grupos.map(function(g){
         var titulo = mostrarTitulos
           ? '<h3 class="grupo-titulo'+(g.urgente ? ' urgente' : '')+'">'+g.titulo+'</h3>' : '';
-        return titulo + g.itens.map(function(i){ return buildItemRowHome(i, false, 'home'); }).join('');
+        return titulo + g.itens.map(function(i){ return buildItemRowHome(i, false); }).join('');
       }).join('');
     }
     function htmlPagas(comTitulo){
       if(!pagas.length) return '';
       return (comTitulo ? '<h3 class="grupo-titulo">Pagas</h3>' : '')
-        + pagas.map(function(i){ return buildItemRowHome(i, true, 'home'); }).join('');
+        + pagas.map(function(i){ return buildItemRowHome(i, true); }).join('');
     }
     var rowsHtml = '';
     if(filtroStatusHome === 'pendentes') rowsHtml = htmlPendentes();
@@ -1996,9 +1901,14 @@ function renderVisao(el){
   }).reverse();
   var maxM=Math.max.apply(null,meses.map(function(x){return x.total||1;}));
 
-  // Hero da visão
+  // Exportar fatura (topo, logo após a linha do mês)
   var html = htmlLinhaMes()
-    + '<section class="resumo-card" aria-label="Resumo do mês">'
+    + '<div class="lista-card" style="padding:8px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;">'
+    + '<span style="font-size:15px;font-weight:600;display:flex;align-items:center;gap:8px;">'+icone('receipt_long','color:var(--primary);')+'Exportar fatura</span>'
+    + '<button type="button" class="btn btn-ghost btn-sm" onclick="exportarResumo()">'+icone('ios_share','font-size:18px;')+' Compartilhar</button>'
+    + '</div>';
+  // Hero da visão
+  html += '<section class="resumo-card" aria-label="Resumo do mês">'
     + '<div class="resumo-label">'+icone('bar_chart')+'Total da fatura</div>'
     + '<div class="resumo-valor">'+fmt(total)+'</div>'
     + '<div class="resumo-sub">na fatura · '+fmt(pago)+' pagos ('+pct+'%) · falta '+fmt(total-pago)+'</div>'
@@ -2078,12 +1988,6 @@ function renderVisao(el){
     + '<div class="vg-stat-row"><span class="k">Base mensal fixa</span><span class="v">'+fmt(fixos.filter(function(f){return fixoAtivoNoMes(f,curKey);}).reduce(function(soma,f){return soma+valorFixoNoMes(f,curKey);},0))+'</span></div>'
     + '<div class="vg-stat-row"><span class="k">Parcelados ativos</span><span class="v">'+parcelados.filter(function(p){var n=numeroParcelaNoMes(p,anoAtual,mesAtual);return n>=1&&n<=p.total;}).length+'</span></div>'
     + '<div class="vg-stat-row"><span class="k">Meses com histórico</span><span class="v">'+Object.keys(pagamentos).length+'</span></div>'
-    + '</div>';
-
-  // Exportar fatura
-  html += '<div class="lista-card" style="padding:8px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;">'
-    + '<span style="font-size:15px;font-weight:600;display:flex;align-items:center;gap:8px;">'+icone('receipt_long','color:var(--primary);')+'Exportar fatura</span>'
-    + '<button type="button" class="btn btn-ghost btn-sm" onclick="exportarResumo()">'+icone('ios_share','font-size:18px;')+' Compartilhar</button>'
     + '</div>';
 
   // Meses anteriores expansíveis (histórico fundido na Visão)
@@ -2195,11 +2099,9 @@ function buildFixosHtml(){
     var comecou = fixoAtivoNoMes(f, mesKey());
     var inicioText = f.inicio ? ' <span class="venc-text">· '+(comecou ? 'desde ' : 'começa ')+rotuloInicioFixo(f)+'</span>' : '';
     var chipInicio = comecou ? '' : ' <span class="chip-status">Começa '+rotuloInicioFixo(f)+'</span>';
-    return '<div class="swipe-wrapper">' +
-           '<div class="swipe-action-right delete-btn" onclick="chamarExclusaoGlobal(\'fix_'+f.id+'\', \'fixo\')">'+icone('delete')+'</div>' +
-           '<div class="swipe-content" onclick="openEditFixo('+f.id+')">'+avatarCategoria(f.cat)+
+    return '<div class="item-row" onclick="openEditFixo('+f.id+')">'+avatarCategoria(f.cat)+
            '<div class="item-info"><div class="item-nome"><span class="item-nome-text">'+esc(f.nome)+'</span>'+chipInicio+'</div><div class="item-sub">'+esc(f.cat)+vencText+inicioText+'</div></div>'+
-           '<div class="item-valor"'+(comecou?'':' style="opacity:.45;"')+'>'+fmt(valorFixoNoMes(f, mesKey()))+'</div></div></div>';
+           '<div class="item-valor"'+(comecou?'':' style="opacity:.45;"')+'>'+fmt(valorFixoNoMes(f, mesKey()))+'</div></div>';
   }).join('');
 
   list+='</div></div>';
@@ -2244,13 +2146,11 @@ function buildParceladosHtml(){
       prog = Math.round((numero - 1) / p.total * 100);
       if(rest === 1) chip = ' <span class="chip-status alerta">Última</span>';
     }
-    return '<div class="swipe-wrapper">' +
-           '<div class="swipe-action-right delete-btn" onclick="chamarExclusaoGlobal(\'par_'+p.id+'\', \'parcelado\')">'+icone('delete')+'</div>' +
-           '<div class="swipe-content" onclick="openEditPar('+p.id+')">'+avatarCategoria(p.cat)+
+    return '<div class="item-row" onclick="openEditPar('+p.id+')">'+avatarCategoria(p.cat)+
            '<div class="item-info"><div class="item-nome"><span class="item-nome-text">'+esc(p.nome)+'</span>'+chip+'</div>'+
            '<div class="item-sub">'+esc(p.cat)+' · '+rotulo+vencText+'</div>'+
            '<div class="progresso-parc"><div style="width:'+Math.min(Math.max(prog,0),100)+'%"></div></div></div>'+
-           '<div class="item-valor">'+fmt(p.valor)+'</div></div></div>';
+           '<div class="item-valor">'+fmt(p.valor)+'</div></div>';
   }).join('');
   list+='</div></div>';
   return resumo+list;
@@ -2280,11 +2180,9 @@ function buildPontuaisHtml(){
   else list+=filtrados.map(function(pt){
     var vencText = pt.venc ? ' <span class="venc-text">· Dia '+pt.venc+'</span>' : '';
     var chipMes = pt.mes === mesKey() ? ' <span class="chip-status">Este mês</span>' : '';
-    return '<div class="swipe-wrapper">' +
-           '<div class="swipe-action-right delete-btn" onclick="chamarExclusaoGlobal(\'pont_'+pt.id+'\', \'pontual\')">'+icone('delete')+'</div>' +
-           '<div class="swipe-content" onclick="openEditPont('+pt.id+')">'+avatarCategoria(pt.cat)+
+    return '<div class="item-row" onclick="openEditPont('+pt.id+')">'+avatarCategoria(pt.cat)+
            '<div class="item-info"><div class="item-nome"><span class="item-nome-text">'+esc(pt.nome)+'</span>'+chipMes+'</div><div class="item-sub">'+fmtMes(pt.mes)+' · '+esc(pt.cat)+vencText+'</div></div>'+
-           '<div class="item-valor">'+fmt(pt.valor)+'</div></div></div>';
+           '<div class="item-valor">'+fmt(pt.valor)+'</div></div>';
   }).join('');
 
   list+='</div></div>';
