@@ -2737,8 +2737,7 @@ var _syncStatus = ''; // '' | sincronizando | ok | pendente | erro | conflito
 var _syncErro = '';
 var _syncTimer = null;
 var _syncOcupado = false;
-var _syncEmailPendente = '';
-var _syncCodigoEnviado = false;
+var _syncEmailDigitado = '';
 var _syncConflitoRemoto = null;
 var _syncOnlineOuvindo = false;
 
@@ -2881,66 +2880,105 @@ async function syncFetchAutenticado(caminho, opcoes){
 }
 function syncDeslogarLocal(){
   _syncSessao = null;
-  _syncCodigoEnviado = false;
   _syncConflitoRemoto = null;
   syncSalvarSessao();
   renderSyncSection();
 }
 
-async function syncEnviarCodigo(){
-  if(!syncConfigurado() || _syncOcupado) return;
-  var inp = document.getElementById('sync-email');
-  var email = inp ? String(inp.value || '').trim() : _syncEmailPendente;
+// Login com e-mail+senha (o plano grátis do Supabase não deixa editar o
+// template do e-mail sem SMTP, então código por e-mail não é viável).
+function syncLerCredenciais(){
+  var inpEmail = document.getElementById('sync-email');
+  var inpSenha = document.getElementById('sync-senha');
+  var email = inpEmail ? String(inpEmail.value || '').trim() : _syncEmailDigitado;
+  var senha = inpSenha ? String(inpSenha.value || '') : '';
+  _syncEmailDigitado = email;
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
     toast('Informe um e-mail válido.', true);
-    return;
+    return null;
   }
-  _syncOcupado = true; renderSyncSection();
-  try {
-    var r = await supabaseFetch('/auth/v1/otp', {
-      method: 'POST', body: { email: email, create_user: true }
-    }, false);
-    if(!r.ok) throw new Error(syncErroDaResposta(r, 'Não consegui enviar o código.'));
-    _syncEmailPendente = email;
-    _syncCodigoEnviado = true;
-    toast('Código enviado para ' + email + '.');
-  } catch(e) {
-    toast(e && e.message === 'offline'
-      ? 'Sem conexão com o servidor. Verifique sua internet e tente de novo.' : (e.message || 'Não consegui enviar o código.'), true);
+  if(senha.length < 6){
+    toast('A senha precisa ter pelo menos 6 caracteres.', true);
+    return null;
   }
-  _syncOcupado = false; renderSyncSection();
+  return { email: email, senha: senha };
 }
-async function syncEntrar(){
-  if(!syncConfigurado() || _syncOcupado) return;
-  var inp = document.getElementById('sync-codigo');
-  var codigo = inp ? String(inp.value || '').trim() : '';
-  if(!_syncEmailPendente || !codigo){
-    toast('Informe o código recebido por e-mail.', true);
-    return;
+// Traduz erros de autenticação do Supabase; nunca exibir a mensagem crua.
+function syncTraduzirErroAuth(r, padrao){
+  var d = (r && r.dados) || {};
+  var bruto = [d.code, d.error_code, d.msg, d.message, d.error_description, d.error]
+    .filter(Boolean).join(' ').toLowerCase();
+  if(/invalid_credentials|invalid login credentials/.test(bruto))
+    return 'E-mail ou senha incorretos.';
+  if(/user_already_exists|already registered|already been registered|user already/.test(bruto))
+    return 'Essa conta já existe. Toque em Entrar.';
+  if(/weak_password|password should be|password is too short|at least 6/.test(bruto))
+    return 'Senha muito curta ou fraca. Use pelo menos 6 caracteres.';
+  if(/email_not_confirmed|email not confirmed|not confirmed/.test(bruto))
+    return 'Conta ainda não confirmada. Confirme o e-mail e toque em Entrar.';
+  if(/signup_disabled|signups not allowed|signup.*disabled/.test(bruto))
+    return 'Cadastro desativado no servidor.';
+  if(/rate limit|too many/.test(bruto))
+    return 'Muitas tentativas. Aguarde um pouco e tente de novo.';
+  if(/invalid email|unable to validate email/.test(bruto))
+    return 'Informe um e-mail válido.';
+  return padrao;
+}
+function syncAposLogin(){
+  if(_syncMeta.userId && _syncMeta.userId !== _syncSessao.user.id){
+    // Outra conta neste aparelho: a versão conhecida não vale para ela.
+    _syncMeta = { version: 0, dirty: _syncMeta.dirty, lastSync: null, userId: _syncSessao.user.id };
+    syncSalvarMeta();
   }
+  toast('Conta conectada!');
+  _syncOcupado = false; renderSyncSection();
+  sincronizarAgora();
+}
+async function syncEntrarSenha(){
+  if(!syncConfigurado() || _syncOcupado) return;
+  var cred = syncLerCredenciais();
+  if(!cred) return;
   _syncOcupado = true; renderSyncSection();
   try {
-    var r = await supabaseFetch('/auth/v1/verify', {
-      method: 'POST',
-      body: { type: 'email', email: _syncEmailPendente, token: codigo }
+    var r = await supabaseFetch('/auth/v1/token?grant_type=password', {
+      method: 'POST', body: { email: cred.email, password: cred.senha }
     }, false);
-    if(!r.ok || !syncGuardarTokens(r.dados, _syncEmailPendente))
-      throw new Error(syncErroDaResposta(r, 'Código inválido ou expirado.'));
-    _syncCodigoEnviado = false;
-    if(_syncMeta.userId && _syncMeta.userId !== _syncSessao.user.id){
-      // Outra conta neste aparelho: a versão conhecida não vale para ela.
-      _syncMeta = { version: 0, dirty: _syncMeta.dirty, lastSync: null, userId: _syncSessao.user.id };
-      syncSalvarMeta();
-    }
-    toast('Conta conectada!');
+    if(!r.ok || !syncGuardarTokens(r.dados, cred.email))
+      throw new Error(syncTraduzirErroAuth(r, 'Não consegui entrar. Confira e-mail e senha.'));
   } catch(e) {
     toast(e && e.message === 'offline'
       ? 'Sem conexão com o servidor. Verifique sua internet e tente de novo.' : (e.message || 'Não consegui entrar.'), true);
     _syncOcupado = false; renderSyncSection();
     return;
   }
+  syncAposLogin();
+}
+async function syncCriarConta(){
+  if(!syncConfigurado() || _syncOcupado) return;
+  var cred = syncLerCredenciais();
+  if(!cred) return;
+  _syncOcupado = true; renderSyncSection();
+  try {
+    var r = await supabaseFetch('/auth/v1/signup', {
+      method: 'POST', body: { email: cred.email, password: cred.senha }
+    }, false);
+    if(!r.ok)
+      throw new Error(syncTraduzirErroAuth(r, 'Não consegui criar a conta.'));
+    // Conta já existente volta disfarçada: usuário sem identities e sem sessão.
+    var usuario = r.dados && isPlainObject(r.dados.user) ? r.dados.user : r.dados;
+    if(usuario && Array.isArray(usuario.identities) && usuario.identities.length === 0)
+      throw new Error('Essa conta já existe. Toque em Entrar.');
+    if(syncGuardarTokens(r.dados, cred.email)){
+      syncAposLogin();
+      return;
+    }
+    // Sem sessão: confirmação por e-mail ainda ligada no servidor.
+    toast('Conta criada, mas ainda falta confirmar o e-mail. Depois toque em Entrar.', true);
+  } catch(e) {
+    toast(e && e.message === 'offline'
+      ? 'Sem conexão com o servidor. Verifique sua internet e tente de novo.' : (e.message || 'Não consegui criar a conta.'), true);
+  }
   _syncOcupado = false; renderSyncSection();
-  sincronizarAgora();
 }
 function syncSair(){
   // Sair nunca apaga os dados locais.
@@ -3114,18 +3152,18 @@ function renderSyncSection(){
   if(!syncLogado()){
     html += '<div class="config-appearance-row">'
       + '<span class="config-row-label"><span class="config-row-icon">' + icone('lock') + '</span>'
-      + '<input id="sync-email" type="email" inputmode="email" autocomplete="email" placeholder="Seu e-mail" value="' + esc(_syncEmailPendente) + '" style="font-size:16px;text-align:left !important;color:var(--text);width:100%;"/></span>'
-      + '<button type="button" class="btn btn-ghost btn-sm" data-acao="sync-enviar-codigo" ' + (_syncOcupado ? 'disabled' : '') + ' style="border-radius:20px;padding:4px 10px;flex-shrink:0;">Enviar código</button>'
+      + '<input id="sync-email" type="email" inputmode="email" autocomplete="email" placeholder="Seu e-mail" value="' + esc(_syncEmailDigitado) + '" style="font-size:16px;text-align:left !important;color:var(--text);width:100%;"/></span>'
+      + '</div>'
+      + '<div class="config-appearance-row">'
+      + '<span class="config-row-label"><span class="config-row-icon">' + icone('lock') + '</span>'
+      + '<input id="sync-senha" type="password" autocomplete="current-password" placeholder="Sua senha" data-acao="sync-entrar" data-evento="keydown-enter" style="font-size:16px;text-align:left !important;color:var(--text);width:100%;"/></span>'
+      + '</div>'
+      + '<div class="config-appearance-row" style="justify-content:flex-end;gap:8px;">'
+      + '<button type="button" class="btn btn-ghost btn-sm" data-acao="sync-criar-conta" ' + (_syncOcupado ? 'disabled' : '') + ' style="border-radius:20px;padding:4px 10px;flex-shrink:0;">Criar conta</button>'
+      + '<button type="button" class="btn btn-primary btn-sm" data-acao="sync-entrar" ' + (_syncOcupado ? 'disabled' : '') + ' style="border-radius:20px;padding:4px 10px;flex-shrink:0;">Entrar</button>'
       + '</div>';
-    if(_syncCodigoEnviado){
-      html += '<div class="config-appearance-row">'
-        + '<span class="config-row-label"><span class="config-row-icon">' + icone('check_circle') + '</span>'
-        + '<input id="sync-codigo" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="Código do e-mail" style="font-size:16px;text-align:left !important;color:var(--text);width:100%;"/></span>'
-        + '<button type="button" class="btn btn-primary btn-sm" data-acao="sync-entrar" ' + (_syncOcupado ? 'disabled' : '') + ' style="border-radius:20px;padding:4px 10px;flex-shrink:0;">Entrar</button>'
-        + '</div>';
-    }
     html += '<div class="config-backup-status">' + icone('info','font-size:17px;color:var(--muted);')
-      + '<span>Entre com o código enviado ao e-mail para sincronizar entre aparelhos. Sem conta, os dados ficam só aqui.</span></div>';
+      + '<span>Crie a conta uma vez e entre com a mesma senha nos outros aparelhos para sincronizar. Sem conta, os dados ficam só aqui.</span></div>';
   } else {
     html += '<div class="config-appearance-row">'
       + '<span class="config-row-label"><span class="config-row-icon">' + icone('cloud_upload') + '</span>'
@@ -3408,8 +3446,8 @@ var ACOES = {
   'abrir-edit-fixo': function(el){ openEditFixo(Number(el.dataset.arg)); },
   'abrir-edit-par': function(el){ openEditPar(Number(el.dataset.arg)); },
   'abrir-edit-pont': function(el){ openEditPont(Number(el.dataset.arg)); },
-  'sync-enviar-codigo': function(){ syncEnviarCodigo(); },
-  'sync-entrar': function(){ syncEntrar(); },
+  'sync-criar-conta': function(){ syncCriarConta(); },
+  'sync-entrar': function(){ syncEntrarSenha(); },
   'sync-sair': function(){ syncSair(); },
   'sincronizar-agora': function(){ sincronizarAgora(); },
   'selecionar-texto': function(el){ el.select(); el.setSelectionRange(0, 99999); },
