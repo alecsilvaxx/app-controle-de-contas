@@ -2849,7 +2849,8 @@ var _syncEmailDigitado = '';
 var _syncConflitoRemoto = null;
 var _syncOnlineOuvindo = false;
 var _bvErro = '';
-var _syncAcaoOcupada = ''; // '' | entrar | criar
+var _syncAcaoOcupada = ''; // '' | entrar | criar | sair
+var _syncSaindo = false; // guarda do logout seguro (toque duplo)
 
 function syncConfigurado(){
   return !!(SUPABASE_URL && SUPABASE_ANON_KEY);
@@ -3107,21 +3108,87 @@ async function syncCriarConta(origem){
   }
   renderSyncSection(); renderBoasVindas();
 }
-function syncSair(){
-  // Sair nunca apaga os dados locais. Limpa a dispensa e volta
-  // direto para a tela de login (boas-vindas).
-  storageRemove('cm_boas_vindas_dispensada');
+// Apaga os dados deste aparelho. SÓ pode ser chamada depois de uma
+// sincronização confirmada com sucesso (logout seguro) — nunca antes.
+function syncApagarDadosAparelho(){
   if(_syncTimer){ clearTimeout(_syncTimer); _syncTimer = null; }
-  _syncStatus = '';
-  syncDeslogarLocal();
+  // Todas as chaves de dados/preferências do backup (atuais e legadas),
+  // incluindo tema, olho de privacidade e fatura recolhida: aparelho
+  // deslogado volta ao padrão, sem resíduo da conta anterior.
+  CM_BACKUP_KEYS_ACEITAS.forEach(function(k){ storageRemove(k); });
+  storageRemove('cm_supabase_session');
+  storageRemove('cm_sync_meta');
+  storageRemove('cm_boas_vindas_dispensada');
+  _syncSessao = null;
+  _syncMeta = { version: 0, dirty: false, lastSync: null, userId: null };
+  _syncStatus = ''; _syncErro = ''; _syncConflitoRemoto = null;
+  _syncEmailDigitado = ''; _bvErro = '';
+  // Estado em memória volta a app vazio (lê as chaves já apagadas).
+  recarregarDadosLocais();
+  // cm_dark apagado: tema volta a seguir o sistema.
+  try {
+    var mq = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)');
+    document.body.classList.toggle('dark', !!(mq && mq.matches));
+  } catch(e) { document.body.classList.remove('dark'); }
+  syncConfigButtons();
   if(typeof closeConfig === 'function') closeConfig();
+  renderSyncSection();
   renderBoasVindas();
-  toast('Você saiu. Os dados continuam neste aparelho.');
+}
+async function syncSair(){
+  // Logout seguro: sincroniza primeiro e só apaga os dados do aparelho
+  // com a nuvem confirmada. Falha ou conflito = continua logado, nada
+  // é apagado. Guarda contra toque duplo.
+  if(_syncSaindo || _syncOcupado || !syncLogado()) return;
+  _syncSaindo = true; _syncAcaoOcupada = 'sair';
+  var sessaoAntes = _syncSessao;
+  renderSyncSection();
+  var resultado;
+  try {
+    resultado = await sincronizarAgora();
+  } catch(e) {
+    resultado = 'erro';
+  }
+  _syncSaindo = false; _syncAcaoOcupada = '';
+  if(resultado === 'ok' && syncLogado() && !_syncMeta.dirty){
+    syncApagarDadosAparelho();
+    toast('Você saiu. Seus dados estão salvos na sua conta.');
+    return;
+  }
+  if(resultado === 'conflito'){
+    // Modal de conflito já aberto: resolver primeiro, sair depois.
+    renderSyncSection();
+    return;
+  }
+  // Falha (offline, servidor, sessão sem refresh): não sai, não apaga.
+  // Se a tentativa derrubou a sessão local (refresh impossível), restaura
+  // para continuar logado e poder tentar de novo quando houver conexão.
+  if(!syncLogado() && sessaoAntes){
+    _syncSessao = sessaoAntes;
+    syncSalvarSessao();
+  }
+  renderSyncSection();
+  toast('Não consegui sincronizar. Você continua logado e seus dados estão neste aparelho.', true);
 }
 
 function syncTemDadosLocais(){
   return fixos.length > 0 || parcelados.length > 0 || pontuais.length > 0
     || Object.keys(pagamentos).length > 0 || Object.keys(saldos).length > 0;
+}
+// O backup remoto tem algum dado de verdade? (listas/mapas não vazios)
+function syncBackupTemDados(backup){
+  var dados = backup && isPlainObject(backup.dados) ? backup.dados : null;
+  if(!dados) return false;
+  var chaves = ['cm_fixos', 'cm_parcelados', 'cm_pontuais', 'cm_pagamentos', 'cm_saldos'];
+  for(var i = 0; i < chaves.length; i++){
+    var v = dados[chaves[i]];
+    if(typeof v === 'string' && v){
+      try { v = JSON.parse(v); } catch(e) { continue; }
+    }
+    if(Array.isArray(v) && v.length > 0) return true;
+    if(isPlainObject(v) && Object.keys(v).length > 0) return true;
+  }
+  return false;
 }
 // Recarrega o estado em memória a partir do localStorage (após aplicar remoto).
 function recarregarDadosLocais(){
@@ -3190,12 +3257,17 @@ async function syncPush(versaoBase){
   _syncConflitoRemoto = null;
   _syncStatus = 'ok'; _syncErro = '';
 }
+// Retorna 'ok' | 'erro' | 'conflito' | 'ocupado' | 'sem-login' para quem
+// precisa decidir com base no resultado (logout seguro). Chamadores
+// antigos (login, online, debounce, botão) simplesmente ignoram.
 async function sincronizarAgora(){
-  if(!syncConfigurado() || !syncLogado() || _syncOcupado) return;
+  if(!syncConfigurado() || !syncLogado()) return 'sem-login';
+  if(_syncOcupado) return 'ocupado';
   if(_syncTimer){ clearTimeout(_syncTimer); _syncTimer = null; }
   _syncOcupado = true;
   if(_syncStatus !== 'conflito') _syncStatus = 'sincronizando';
   renderSyncSection();
+  var resultado = 'ok';
   try {
     var r = await syncFetchAutenticado(
       '/rest/v1/user_state?select=data,version,updated_at', { method: 'GET' });
@@ -3203,12 +3275,23 @@ async function sincronizarAgora(){
     var linha = Array.isArray(r.dados) ? r.dados[0] : null;
     if(!linha){
       await syncPush(_syncMeta.version);
+    } else if(!syncTemDadosLocais() && syncBackupTemDados(linha.data)
+              && _syncMeta.dirty){
+      // Proteção crítica: local vazio e sujo NUNCA empurra por cima de
+      // nuvem com dados (apagaria tudo). Vira conflito para a pessoa
+      // decidir. Local vazio e limpo com nuvem mais nova cai no pull
+      // abaixo, como num aparelho novo.
+      _syncConflitoRemoto = linha;
+      _syncStatus = 'conflito';
+      openModal('modal-sync-conflito');
+      resultado = 'conflito';
     } else if(linha.version > _syncMeta.version){
       var primeiroLoginComDados = _syncMeta.version === 0 && syncTemDadosLocais();
       if(_syncMeta.dirty || primeiroLoginComDados){
         _syncConflitoRemoto = linha;
         _syncStatus = 'conflito';
         openModal('modal-sync-conflito');
+        resultado = 'conflito';
       } else {
         syncAplicarRemoto(linha);
       }
@@ -3221,9 +3304,11 @@ async function sincronizarAgora(){
       _syncStatus = 'ok'; _syncErro = '';
     }
   } catch(e) {
+    resultado = 'erro';
     if(e && e.message === 'sessao-expirada'){
       _syncStatus = '';
-      toast('Sessão expirada. Entre de novo para sincronizar.', true);
+      // No logout seguro quem avisa é o syncSair (mensagem própria).
+      if(!_syncSaindo) toast('Sessão expirada. Entre de novo para sincronizar.', true);
     } else {
       _syncStatus = 'erro';
       _syncErro = 'Sem conexão — alterações ficam neste aparelho e sobem depois.';
@@ -3231,6 +3316,7 @@ async function sincronizarAgora(){
   }
   _syncOcupado = false;
   renderSyncSection();
+  return resultado;
 }
 async function resolverConflitoSync(escolha){
   var linha = _syncConflitoRemoto;
@@ -3299,7 +3385,7 @@ function renderSyncSection(){
     html += '<div class="config-appearance-row">'
       + '<span class="config-row-label"><span class="config-row-icon">' + icone('cloud_upload') + '</span>'
       + '<span style="min-width:0;overflow:hidden;text-overflow:ellipsis;">' + esc(_syncSessao.user.email || 'Conta conectada') + '</span></span>'
-      + '<button type="button" class="btn btn-ghost btn-sm" data-acao="sync-sair" style="border-radius:20px;padding:4px 10px;flex-shrink:0;">Sair</button>'
+      + '<button type="button" class="btn btn-ghost btn-sm" data-acao="sync-sair" ' + ((_syncOcupado || _syncSaindo) ? 'disabled' : '') + ' style="border-radius:20px;padding:4px 10px;flex-shrink:0;">' + (_syncSaindo ? 'Sincronizando…' : 'Sair') + '</button>'
       + '</div>'
       + '<div class="config-appearance-row">'
       + '<span class="config-row-label"><span class="config-row-icon">' + icone('autorenew') + '</span>'
